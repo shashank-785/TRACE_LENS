@@ -1,7 +1,6 @@
 "use strict";
 
 (() => {
-const API_BASE_URL = `${window.location.origin}/api`;
 const byId = (id) => document.getElementById(id);
 
 const repositoryForm = byId("liveRepositoryForm");
@@ -140,21 +139,7 @@ function resetPullRequestState(message = "Connect a public repository to load it
 }
 
 async function apiRequest(path, options = {}) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      headers: { Accept: "application/json", ...(options.headers || {}) }
-    });
-  } catch {
-    throw new Error("The backend could not be reached. Check the connection, then retry.");
-  }
-
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload || payload.success !== true) {
-    throw new Error(payload?.error?.message || `The backend returned an unexpected response (${response.status}).`);
-  }
-  return payload.data;
+  return window.TraceLensAPI.request(path, options);
 }
 
 function visiblePullRequests() {
@@ -356,7 +341,7 @@ async function analyzeSelectedPullRequest() {
       ? "Analysis completed successfully. No evidence-backed documentation mismatches were found."
       : `Analysis completed successfully with ${findingCount} evidence-validated finding${findingCount === 1 ? "" : "s"}.`;
     const aiText = result.ai?.used
-      ? ` ${result.ai.provider || "AI provider"} responded successfully and its evidence passed backend validation.`
+      ? ` ${result.ai.provider || "AI provider"} responded successfully. Its cited excerpts matched retrieved sources; the interpretation and suggestion still need human review.`
       : " Rule-based analysis was used.";
     const warningText = Array.isArray(result.warnings) && result.warnings.length
       ? ` ${result.warnings.join(" ")}`
@@ -400,8 +385,10 @@ async function checkBackendHealth() {
     const health = await apiRequest("/health");
     setBackendStatus("Backend online", true);
     const ai = health.ai || {};
-    aiStatus.textContent = ai.configured
-      ? `${ai.provider || "AI provider"} is configured. Connectivity has not been tested.`
+    aiStatus.textContent = ai.configured && ai.analysisEnabled
+      ? `${ai.provider || "AI provider"} is enabled. Connectivity has not been tested.`
+      : ai.configured
+        ? `${ai.provider || "AI provider"} is configured, but AI analysis is disabled.`
       : "AI is not configured. Rule-based analysis is available.";
   } catch (error) {
     setBackendStatus("Backend unavailable", false);

@@ -308,6 +308,7 @@ html[data-sidebar="collapsed"] .nav a[aria-current="page"]::before { left: -14px
 .ref { display: block; margin-top: 10px; color: var(--faint); font: 12.5px var(--mono); overflow-wrap: anywhere; }
 .fix { padding: 16px 18px; border-radius: 12px; background: var(--tint); border: 1px solid var(--line-strong); }
 .fix p { font-size: 15px; overflow-wrap: anywhere; }
+.fix .ai-disclosure { margin-top: 8px; color: var(--muted); font-size: 13px; }
 .finding-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .ctx { color: var(--muted); font-size: 14px; }
 .analysis-error { display: grid; justify-items: start; gap: 10px; margin: 0 24px 24px; padding: 20px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent); background: color-mix(in srgb, var(--danger) 8%, transparent); }

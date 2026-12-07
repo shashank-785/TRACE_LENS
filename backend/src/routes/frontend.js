@@ -9,6 +9,7 @@ const frontendFiles = new Map([
   ["/document-upload.html", "document-upload.html"],
   ["/analysis-results.html", "analysis-results.html"],
   ["/style.css", "style.css"],
+  ["/api-client.js", "api-client.js"],
   ["/script.js", "script.js"],
   ["/live-dashboard.js", "live-dashboard.js"],
   ["/theme.js", "theme.js"],

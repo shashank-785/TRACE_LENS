@@ -22,7 +22,8 @@ Set values in the Render service's Environment settings, not in source files or 
 - For NVIDIA NIM, set `AI_PROVIDER=nvidia-nim`, `NVIDIA_NIM_API_KEY`, and `NVIDIA_NIM_MODEL`. `NVIDIA_NIM_BASE_URL` defaults to `https://integrate.api.nvidia.com/v1`.
 - For BharatCode, select `AI_PROVIDER=bharatcode` and configure the BharatCode variables.
 - For a generic OpenAI-compatible service, set `AI_PROVIDER=openai-compatible`, `AI_API_KEY`, `AI_BASE_URL`, and `AI_MODEL`.
-- AI is optional. If provider configuration is absent or a call fails, rule-based analysis continues.
+- AI analysis is disabled by default. Only set `AI_ANALYSIS_ENABLED=true` when intentionally permitting public AI requests; configure provider-side spending limits first. The backend applies a shared in-memory cap of 20 AI requests per hour per instance plus the existing per-IP analysis limiter.
+- If provider configuration is absent or a call fails, rule-based analysis continues. Evidence excerpts are checked against retrieved sources, but AI recommendations are not independently validated and must be reviewed by a person.
 
 Do not reveal, print, or copy secret values when checking settings. `/api/health` reports whether AI settings are complete but does not make a provider request.
 

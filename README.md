@@ -59,12 +59,13 @@ Put local settings in the root `.env`; configure deployment values in the Render
 | `AI_API_KEY` | For generic provider | Server-side key for an OpenAI-compatible API. |
 | `AI_BASE_URL` | For generic provider | HTTPS API base URL. |
 | `AI_MODEL` | For generic provider | Model identifier supported by that endpoint. |
+| `AI_ANALYSIS_ENABLED` | No | Must be `true` to permit public AI-assisted analysis; defaults to `false`. Enabled requests have a shared per-instance hourly cap. |
 | `BHARATCODE_API_KEY` | For BharatCode | Legacy provider key, read only by the backend. |
 | `BHARATCODE_BASE_URL` | No | BharatCode endpoint override. |
 | `BHARATCODE_MODEL` | For BharatCode | BharatCode model identifier. |
 | `CORS_ORIGIN` | No | Comma-separated browser origins permitted to call the API. |
 
-AI analysis is optional. The health endpoint reports whether configuration is complete but does not check connectivity. A provider is reported as used only after a successful response, valid parsing, and evidence verification. Missing or failing AI configuration falls back to rules. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for Render configuration steps.
+AI analysis is optional and disabled by default for public deployments. To permit it, explicitly set `AI_ANALYSIS_ENABLED=true` and configure provider-side spending limits; a shared in-memory limit additionally caps requests per server instance. The health endpoint reports whether configuration is complete and analysis is enabled, but does not check provider connectivity. AI excerpts are checked against source material, while AI interpretation and recommendations still require human review. Missing or failing AI configuration falls back to rules. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment guidance.
 
 ## API
 

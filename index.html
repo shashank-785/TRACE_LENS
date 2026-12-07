@@ -187,7 +187,7 @@
           <div class="view-head"><div><h1 id="settingsHeading" tabindex="-1">Settings</h1><p>Appearance and analysis details for this browser.</p></div></div>
           <div class="surface" style="padding:4px 28px"><div class="settings-list">
             <div class="setting"><div><h2>Appearance</h2><p>Switch between the dark and light theme. Your choice is remembered in this browser.</p></div><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span data-theme-icon aria-hidden="true">☼</span><span class="theme-label" data-theme-label>Light mode</span></button></div>
-            <div class="setting"><div><h2>Analysis engine</h2><p id="liveAiStatus" role="status">Checking AI configuration…</p><p>Analysis from this dashboard is always rule-based. AI-assisted analysis can be requested on the Analysis results page when a provider is configured.</p></div></div>
+            <div class="setting"><div><h2>Analysis engine</h2><p id="liveAiStatus" role="status">Checking AI configuration…</p><p>Dashboard analysis is rule-based. AI-assisted analysis is disabled by default and can only be requested on the Analysis results page when enabled by the server operator.</p></div></div>
             <div class="setting"><div><h2>Demo preview</h2><p>Explore the interface with illustrative sample data. It is always labelled and never mixed with live results.</p></div><button class="btn btn-secondary" id="showDemoModeFooter" type="button">Open demo preview</button></div>
           </div></div>
         </section>
@@ -256,6 +256,7 @@
     </section>
   </div>
   <script src="script.js"></script>
+  <script src="api-client.js"></script>
   <script src="live-dashboard.js"></script>
 </body>
 </html>

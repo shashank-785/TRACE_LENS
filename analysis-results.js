@@ -21,7 +21,6 @@ const analyzePullRequestButton = document.getElementById("analyzePullRequestButt
 const useAIProviderCheckbox = document.getElementById("useAi");
 const backendStatus = document.getElementById("backendStatus");
 const workflowStatus = document.getElementById("workflowStatus");
-const API_BASE_URL = `${window.location.origin}/api`;
 let toastTimer;
 let loaded = false;
 let liveAnalysis = false;
@@ -93,6 +92,7 @@ function renderFindings(animate = false) {
     const reviewed = finding.status !== "Open";
     const confidence = ["High", "Medium", "Low"].includes(finding.confidence) ? finding.confidence : "";
     const isOpen = openFindingIds.has(finding.id) ? " open" : "";
+    const aiProposal = finding.source === "ai";
     const docsLine = finding.docsReference ? `<span class="ref">${escapeHtml(finding.docsReference)}</span>` : "";
     const codeLine = finding.codeReference ? `<span class="ref">${escapeHtml(finding.codeReference)}</span>` : "";
     const context = finding.context ? `<p class="ctx"><b>Change context.</b> ${escapeHtml(finding.context)}</p>` : "";
@@ -107,7 +107,7 @@ function renderFindings(animate = false) {
           <div class="old"><span class="label">Documentation says</span><p>${escapeHtml(finding.outdated || "No excerpt provided.")}</p>${docsLine}</div>
           <div><span class="label">Code now says</span><code>${escapeHtml(finding.codeValue || "No excerpt provided.")}</code>${codeLine}</div>
         </div>
-        <div class="fix"><span class="label">Suggested documentation fix</span><p>${escapeHtml(finding.suggestion)}</p></div>
+        <div class="fix"><span class="label">${aiProposal ? "AI-proposed documentation change · review before applying" : "Suggested documentation fix"}</span><p>${escapeHtml(finding.suggestion)}</p>${aiProposal ? '<p class="ai-disclosure">Evidence excerpts were matched to retrieved sources, but the AI interpretation and recommendation have not been independently verified.</p>' : ""}</div>
         ${context}
         <div class="finding-actions"><button class="btn btn-secondary btn-sm" type="button" data-action="copy" data-finding-id="${escapeHtml(finding.id)}"><svg class="icon tiny" aria-hidden="true"><use href="#i-copy"/></svg>Copy suggestion</button><button class="btn btn-primary btn-sm" type="button" data-action="review" data-finding-id="${escapeHtml(finding.id)}"${reviewed ? " disabled" : ""}>${reviewed ? escapeHtml(finding.status) : "Mark reviewed"}</button></div>
       </div>
@@ -136,21 +136,7 @@ function renderFindings(animate = false) {
 }
 
 async function apiRequest(path, options = {}) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      headers: { Accept: "application/json", ...(options.headers || {}) }
-    });
-  } catch {
-    throw new Error("The backend could not be reached. Start it and try again.");
-  }
-
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload || payload.success !== true) {
-    throw new Error(payload?.error?.message || `The backend returned an unexpected response (${response.status}).`);
-  }
-  return payload.data;
+  return window.TraceLensAPI.request(path, options);
 }
 
 function setWorkflowStatus(message, kind = "") {
@@ -180,13 +166,15 @@ async function checkBackendHealth() {
   try {
     const health = await apiRequest("/health");
     setBackendStatus("Backend online", true);
-    useAIProviderCheckbox.disabled = !health.ai.configured;
+    useAIProviderCheckbox.disabled = !health.ai.configured || !health.ai.analysisEnabled;
     const provider = health.ai.provider || "AI provider";
     useAIProviderCheckbox.nextElementSibling.textContent = `Use ${provider} (optional)`;
     if (health.ai.configurationError) {
       setWorkflowStatus(`${provider} configuration issue: ${health.ai.configurationError} Rule-based analysis will be used.`);
+    } else if (health.ai.configured && health.ai.analysisEnabled) {
+      setWorkflowStatus(`Backend ready. ${provider} is configured and AI analysis is enabled with shared usage limits. Provider connectivity is confirmed only when an AI request succeeds. Rule-based analysis remains available.`);
     } else if (health.ai.configured) {
-      setWorkflowStatus(`Backend ready. ${provider} credentials are configured; provider connectivity is confirmed only when an AI request succeeds. Rule-based analysis remains available.`);
+      setWorkflowStatus(`Backend ready. ${provider} is configured, but AI analysis is disabled for this deployment. Rule-based analysis remains available.`);
     } else {
       const missing = Array.isArray(health.ai.missingSettings) && health.ai.missingSettings.length
         ? ` Missing settings: ${health.ai.missingSettings.join(", ")}.`
@@ -364,7 +352,7 @@ function displayAnalysisResult(result, request) {
   const provider = result.provider || "rules";
   const summary = `Analysis complete for ${result.repository}#${request.pullNumber}: ${findings.length} evidence-backed finding(s) using ${provider}.`;
   const aiStatus = result.ai?.used
-    ? `${result.ai.provider || "AI provider"} analysis was used; returned findings passed evidence verification.`
+    ? `${result.ai.provider || "AI provider"} analysis was used. Cited excerpts matched retrieved sources, but AI interpretations and recommendations are not independently validated and need human review.`
     : request.useAi
       ? "AI was not used; this result came from rule-based fallback."
       : "AI was not requested; this result is rule-based.";
