@@ -20,6 +20,8 @@ NVIDIA NIM, BharatCode, and generic OpenAI-compatible providers can be configure
 
 The dashboard's demo preview is explicitly labeled and available only after choosing **Open demo preview**. Its sample numbers/findings are illustrative, not live API data. Light and dark themes are available and the selected theme persists in the browser.
 
+The workspace uses a collapsible sidebar with persisted module visibility and ordering preferences. Essential navigation remains visible; hidden modules remain accessible as routes and are only omitted from the sidebar.
+
 ## Not implemented
 
 Server-side document upload, persistent analysis history, private-repository authorization, and a production CI check are not implemented. See [LIMITATIONS.md](LIMITATIONS.md).

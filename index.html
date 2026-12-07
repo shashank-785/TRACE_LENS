@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090611">
+  <meta name="theme-color" content="#08070d">
   <meta name="description" content="TRACE LENS compares pull request code changes with project documentation and highlights potential mismatches for developer review.">
-  <title>TRACE LENS — Keep project docs aligned with code</title>
+  <title>TRACE LENS — Never let your documentation fall behind</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -14,7 +14,11 @@
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 11h5M10.5 8.5v5"/></symbol>
+    <symbol id="i-lens" viewBox="0 0 24 24">
+      <path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z"/>
+      <circle cx="12" cy="12" r="3.2"/>
+      <path d="M5 5v3M19 5v3M5 19v-3M19 19v-3"/>
+    </symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-git-pull" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v12m12-6V9a6 6 0 0 0-6-6h-1m0 0 3-3m-3 3 3 3"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5v17m5-15h7m-7 4h7"/></symbol>
@@ -85,8 +89,8 @@
         <div class="breadcrumb"><span>WORKSPACE</span><svg class="icon tiny"><use href="#i-chevron-right"/></svg><span>LIVE REPOSITORY ANALYSIS</span></div>
         <div class="heading-row">
           <div>
-            <h1>Review documentation drift in a real pull request.</h1>
-            <p class="page-subtitle">Connect a public GitHub repository to compare changed code with its documentation.</p>
+            <h1>Your code changes. We find what docs miss.</h1>
+            <p class="page-subtitle">AI-powered documentation intelligence for pull requests and modern development teams.</p>
           </div>
           <span class="live-pill"><span></span> LIVE MODE</span>
         </div>
@@ -100,7 +104,7 @@
     <section class="panel live-connect-panel" aria-labelledby="liveRepositoryHeading">
       <div class="panel-header">
         <div class="panel-title-block">
-          <div class="panel-heading-line"><h2 id="liveRepositoryHeading">Connect a public GitHub repository</h2></div>
+          <div class="panel-heading-line">          <h2 id="liveRepositoryHeading">Analyze a GitHub repository</h2></div>
           <p>Private repositories are not supported. Repository data and pull requests are retrieved from the GitHub API.</p>
         </div>
         <span class="backend-status" id="liveAiStatus" role="status">Checking AI configuration…</span>
@@ -317,6 +321,8 @@
       <div class="modal-footer"><span><span class="demo-caption"><span></span>Illustrative demo evidence</span></span><button class="button button-secondary" id="modalDone">Done</button></div>
     </section>
   </div>
+  <script src="api-client.js"></script>
+  <script src="navigation.js"></script>
   <script src="script.js"></script>
   <script src="live-dashboard.js"></script>
 </body>

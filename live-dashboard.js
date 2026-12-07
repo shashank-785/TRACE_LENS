@@ -67,21 +67,7 @@ function resetPullRequestState(message = "Validate a public repository to load i
 }
 
 async function apiRequest(path, options = {}) {
-  let response;
-  try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
-      headers: { Accept: "application/json", ...(options.headers || {}) }
-    });
-  } catch {
-    throw new Error("The backend could not be reached. Check the connection, then retry.");
-  }
-
-  const payload = await response.json().catch(() => null);
-  if (!response.ok || !payload || payload.success !== true) {
-    throw new Error(payload?.error?.message || `The backend returned an unexpected response (${response.status}).`);
-  }
-  return payload.data;
+  return window.TraceLensAPI ? window.TraceLensAPI.request(path, options) : Promise.reject(new Error("The API client could not be loaded."));
 }
 
 function renderPullRequests() {
