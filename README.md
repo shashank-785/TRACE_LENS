@@ -1,5 +1,7 @@
 # TRACE LENS
 
+**Official tagline:** Never let your documentation fall behind.
+
 TRACE LENS checks whether a pull request changed behavior that repository documentation still describes differently. It retrieves a public GitHub pull request diff and related documentation, compares them with conservative rules, and reports only findings with source evidence.
 
 **Live website:** https://trace-lens-id9k.onrender.com/
