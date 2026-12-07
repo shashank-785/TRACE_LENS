@@ -24,7 +24,10 @@ function createApp(options = {}) {
     allowedHeaders: ["Content-Type"]
   }));
   app.use(express.json({ limit: "256kb" }));
-  app.use("/api", createApiRouter(services));
+  app.use("/api", createApiRouter(services, {
+    aiAnalysisEnabled: options.aiAnalysisEnabled ?? config.aiAnalysisEnabled,
+    aiProviderLimit: options.aiProviderLimit
+  }));
   app.use(createFrontendRouter());
   app.use(notFoundHandler);
   app.use(errorHandler);

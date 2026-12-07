@@ -66,7 +66,7 @@ function selectPullRequest(id) {
   document.getElementById("newValue").textContent = pr.newValue;
   document.getElementById("oldValue").textContent = pr.oldValue;
   document.getElementById("suggestedCorrection").textContent = `“${pr.suggestion}”`;
-  document.getElementById("severityText").textContent = `${pr.severity} SEVERITY`;
+  document.getElementById("severityText").textContent = `${pr.severity.charAt(0)}${pr.severity.slice(1).toLowerCase()} severity`;
   const severity = document.querySelector(".severity-pill");
   severity.className = `severity-pill ${pr.severity.toLowerCase()}`;
   renderRows();
@@ -107,21 +107,21 @@ function currentPullRequest() {
 function openModal(type) {
   const pr = currentPullRequest();
   const codeMode = type === "code";
-  document.getElementById("modalEyebrow").textContent = `PULL REQUEST #${pr.id} · ${pr.source}`;
+  document.getElementById("modalEyebrow").textContent = `Pull request #${pr.id}, ${pr.source}`;
   document.getElementById("modalTitle").textContent = codeMode ? "Code change preview" : "Documentation evidence";
   const content = document.getElementById("modalContent");
   if (codeMode) {
-    content.innerHTML = `<div class="modal-code-label">DIFF PREVIEW · ${escapeHtml(pr.source)}</div>
+    content.innerHTML = `<div class="modal-code-label">Diff preview for ${escapeHtml(pr.source)}</div>
       <pre class="code-block"><span class="code-line dim">@@ ${escapeHtml(pr.source)} @@</span>
 <span class="code-line dim">  // Documentation value compared with the current source change</span>
 <span class="code-line minus">- ${escapeHtml(pr.oldValue)}</span>
 <span class="code-line plus">+ ${escapeHtml(pr.newValue)}</span></pre>
-      <div class="evidence-meta"><div><span>CHANGE SOURCE</span><strong>${escapeHtml(pr.source)}</strong></div><div><span>RELATED DOC</span><strong>${escapeHtml(pr.docs)}</strong></div></div>`;
+      <div class="evidence-meta"><div><span>Change source</span><strong>${escapeHtml(pr.source)}</strong></div><div><span>Related document</span><strong>${escapeHtml(pr.docs)}</strong></div></div>`;
   } else {
-    content.innerHTML = `<div class="modal-code-label">MATCHED DOCUMENTATION · ${escapeHtml(pr.docs)}</div>
+    content.innerHTML = `<div class="modal-code-label">Matched documentation in ${escapeHtml(pr.docs)}</div>
       <div class="evidence-quote">“${escapeHtml(pr.outdated)}”</div>
-      <div class="evidence-meta"><div><span>PREVIOUS VALUE</span><strong>${escapeHtml(pr.oldValue)}</strong></div><div><span>CODE VALUE</span><strong>${escapeHtml(pr.newValue)}</strong></div></div>
-      <div class="modal-code-label" style="margin-top:16px">SUGGESTED REPLACEMENT</div><div class="evidence-quote">${escapeHtml(pr.suggestion)}</div>`;
+      <div class="evidence-meta"><div><span>Previous value</span><strong>${escapeHtml(pr.oldValue)}</strong></div><div><span>Code value</span><strong>${escapeHtml(pr.newValue)}</strong></div></div>
+      <div class="modal-code-label" style="margin-top:16px">Suggested replacement</div><div class="evidence-quote">${escapeHtml(pr.suggestion)}</div>`;
   }
   modalBackdrop.hidden = false;
   document.getElementById("modalClose").focus();
@@ -287,7 +287,7 @@ document.getElementById("scanButton").addEventListener("click", (event) => {
     button.querySelector("span").textContent = "Try a sample scan";
     document.getElementById("lastScanTime").textContent = "Just now";
     document.getElementById("activityScanTime").textContent = "just now";
-    showToast("Sample scan complete · 7 example findings to review");
+    showToast("Sample scan complete. 7 example findings to review.");
   }, 1450);
 });
 
@@ -304,11 +304,8 @@ document.addEventListener("keydown", (event) => {
     closeModal();
     document.getElementById("repoMenu").hidden = true;
     document.getElementById("repoPicker").setAttribute("aria-expanded", "false");
-    document.getElementById("mainNav").classList.remove("open");
-    document.getElementById("mobileMenuBtn").setAttribute("aria-expanded", "false");
-    document.getElementById("mobileMenuBtn").setAttribute("aria-label", "Open navigation");
   }
-  if (event.key === "/" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+  if (event.key === "/" && document.body.dataset.mode === "demo" && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
     event.preventDefault();
     searchInput.focus();
   }
@@ -321,39 +318,5 @@ document.getElementById("viewAllButton").addEventListener("click", () => {
   renderRows();
   searchInput.focus();
 });
-document.querySelectorAll(".nav-link").forEach((link) => {
-  link.addEventListener("click", () => {
-    document.querySelectorAll(".nav-link").forEach((navLink) => {
-      const isActive = navLink === link;
-      navLink.classList.toggle("active", isActive);
-      if (isActive) navLink.setAttribute("aria-current", "page");
-      else navLink.removeAttribute("aria-current");
-    });
-    document.getElementById("mainNav").classList.remove("open");
-    document.getElementById("mobileMenuBtn").setAttribute("aria-expanded", "false");
-    document.getElementById("mobileMenuBtn").setAttribute("aria-label", "Open navigation");
-  });
-});
-function syncNavigationToHash() {
-  const activeLink = [...document.querySelectorAll(".nav-link")].find((link) => link.getAttribute("href") === window.location.hash);
-  if (activeLink) {
-    document.querySelectorAll(".nav-link").forEach((link) => {
-      const isActive = link === activeLink;
-      link.classList.toggle("active", isActive);
-      if (isActive) link.setAttribute("aria-current", "page");
-      else link.removeAttribute("aria-current");
-    });
-  }
-}
-window.addEventListener("hashchange", syncNavigationToHash);
-syncNavigationToHash();
-document.getElementById("mobileMenuBtn").addEventListener("click", (event) => {
-  const menu = document.getElementById("mainNav");
-  const open = !menu.classList.contains("open");
-  menu.classList.toggle("open", open);
-  event.currentTarget.setAttribute("aria-expanded", String(open));
-  event.currentTarget.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-});
-
 renderRows();
 setupChart();

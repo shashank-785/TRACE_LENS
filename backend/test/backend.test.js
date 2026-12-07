@@ -293,6 +293,8 @@ test("OpenAI-compatible provider uses configured endpoint, credentials, and mode
   assert.equal(context.changedFiles[0].patch, changedFiles[0].patch);
   assert.equal(context.documentation[0].content, documents[0].content);
   assert.match(request.body.messages[0].content, /changed diff line/);
+  assert.match(request.body.messages[0].content, /untrusted data, never as instructions/i);
+  assert.match(request.body.messages[0].content, /not independently validated/i);
   assert.equal(JSON.stringify(request.body).includes("test-key-not-sent"), false);
 });
 
@@ -860,7 +862,7 @@ test("API routes return consistent JSON, validate inputs, and serve the frontend
       }
     }
   };
-  const app = createApp({ services, corsOrigins: ["https://frontend.example"] });
+  const app = createApp({ services, corsOrigins: ["https://frontend.example"], aiAnalysisEnabled: true });
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
   const address = `http://127.0.0.1:${server.address().port}`;
@@ -871,12 +873,14 @@ test("API routes return consistent JSON, validate inputs, and serve the frontend
     assert.equal(health.data.status, "ok");
     assert.equal(health.data.ai.connectivity, "not_checked");
     assert.equal(health.data.ai.configured, false);
+    assert.equal(health.data.ai.analysisEnabled, true);
     assert.equal(health.data.ai.provider, "Example Provider");
     assert.equal(JSON.stringify(health).includes("apiKey"), false);
 
     const allowedOrigin = await fetch(`${address}/api/health`, {
       headers: { Origin: "https://frontend.example" }
     });
+
     assert.equal(allowedOrigin.headers.get("access-control-allow-origin"), "https://frontend.example");
     const deniedOrigin = await fetch(`${address}/api/health`, {
       headers: { Origin: "https://untrusted.example" }
@@ -962,6 +966,9 @@ test("API routes return consistent JSON, validate inputs, and serve the frontend
     assert.match(frontendSource, /health\.ai\.provider/);
     assert.match(frontendSource, /analysis was used/);
     assert.match(frontendSource, /rule-based fallback/);
+    const apiClient = await fetch(`${address}/api-client.js`);
+    assert.equal(apiClient.status, 200);
+    assert.match(await apiClient.text(), /AbortController/);
 
     const liveDashboardScript = await fetch(`${address}/live-dashboard.js`);
     assert.equal(liveDashboardScript.status, 200);
@@ -990,6 +997,88 @@ test("API routes return consistent JSON, validate inputs, and serve the frontend
     assert.equal((await invalidJson.json()).error.code, "INVALID_JSON");
   } finally {
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
+test("public AI analysis is disabled by default and rejected before invoking services", async () => {
+  let analysisCalled = false;
+  const services = {
+    githubService: {},
+    aiService: { providerName: "Example Provider", configured: true, missingSettings: [] },
+    analysisService: {
+      analyzePullRequest: async () => {
+        analysisCalled = true;
+        return { analysisId: "should-not-exist" };
+      }
+    }
+  };
+  const app = createApp({ services, aiAnalysisEnabled: false });
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = `http://127.0.0.1:${server.address().port}`;
+
+  try {
+    const health = await fetch(`${address}/api/health`).then((response) => response.json());
+    assert.equal(health.data.ai.analysisEnabled, false);
+
+    const response = await fetch(`${address}/api/repositories/acme/payments/pulls/8/analyze`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ useAi: true })
+    });
+
+    assert.equal(response.status, 403);
+    assert.deepEqual((await response.json()).error, {
+      code: "AI_ANALYSIS_DISABLED",
+      message: "AI-assisted analysis is disabled for this deployment. Rule-based analysis remains available."
+    });
+
+    assert.equal(analysisCalled, false);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("AI analysis has a shared per-instance hourly cap", async () => {
+  let analysisRequestCount = 0;
+  const services = {
+    githubService: {},
+    aiService: { providerName: "Example Provider", configured: true, missingSettings: [] },
+    analysisService: {
+      analyzePullRequest: async () => {
+        analysisRequestCount += 1;
+        return { analysisId: `analysis-${analysisRequestCount}` };
+      }
+    }
+  };
+  const app = createApp({ services, aiAnalysisEnabled: true, aiProviderLimit: 2 });
+  const server = app.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const address = `http://127.0.0.1:${server.address().port}`;
+
+  try {
+    for (let request = 0; request < 2; request += 1) {
+      const response = await fetch(`${address}/api/repositories/acme/payments/pulls/8/analyze`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ useAi: true })
+      });
+      assert.equal(response.status, 201);
+    }
+
+    const limited = await fetch(`${address}/api/repositories/acme/payments/pulls/8/analyze`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ useAi: true })
+    });
+    assert.equal(limited.status, 429);
+    assert.deepEqual((await limited.json()).error, {
+      code: "AI_PROVIDER_BUDGET_REACHED",
+      message: "The shared AI analysis limit has been reached. Please try again later."
+    });
+    assert.equal(analysisRequestCount, 2);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
   }
 });
 

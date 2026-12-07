@@ -21,7 +21,6 @@ const analyzePullRequestButton = document.getElementById("analyzePullRequestButt
 const useAIProviderCheckbox = document.getElementById("useAi");
 const backendStatus = document.getElementById("backendStatus");
 const workflowStatus = document.getElementById("workflowStatus");
-const API_BASE_URL = `${window.location.origin}/api`;
 let toastTimer;
 let loaded = false;
 let liveAnalysis = false;
@@ -34,10 +33,19 @@ function escapeHtml(value) {
   })[character]);
 }
 
+const sourceNote = document.getElementById("analysisSourceNote");
+const openFindingIds = new Set();
+
 function setAnalysisDataState(pillText, labelText, footerText) {
-  document.getElementById("analysisDataPill").lastChild.textContent = ` ${pillText}`;
-  document.getElementById("analysisDataLabel").lastChild.textContent = labelText;
+  document.getElementById("analysisDataPill").textContent = pillText;
+  document.getElementById("analysisDataLabel").textContent = labelText;
   document.getElementById("analysisFooterStatus").textContent = footerText;
+}
+
+function setBackendStatus(text, online) {
+  backendStatus.firstElementChild.textContent = text;
+  backendStatus.classList.toggle("online", online);
+  backendStatus.classList.toggle("offline", !online);
 }
 
 function clearDisplayedResults() {
@@ -48,6 +56,8 @@ function clearDisplayedResults() {
   findingsList.hidden = true;
   emptyState.hidden = true;
   resultsCount.hidden = true;
+  sourceNote.hidden = true;
+  openFindingIds.clear();
   document.getElementById("findingCount").textContent = "0";
   updateSummary();
 }
@@ -67,7 +77,7 @@ function updateSummary() {
   document.getElementById("needsReview").textContent = findings.filter((finding) => finding.status === "Open").length;
 }
 
-function renderFindings() {
+function renderFindings(animate = false) {
   if (!loaded) return;
   const query = searchInput.value.trim().toLowerCase();
   const severity = severityFilter.value;
@@ -77,21 +87,31 @@ function renderFindings() {
     return matchesText && (severity === "all" || finding.severity === severity) && (status === "all" || finding.status === status);
   });
 
-  findingsList.innerHTML = visible.map((finding) => {
+  findingsList.classList.toggle("enter", animate);
+  findingsList.innerHTML = visible.map((finding, index) => {
     const reviewed = finding.status !== "Open";
     const confidence = ["High", "Medium", "Low"].includes(finding.confidence) ? finding.confidence : "";
-    return `<article class="finding-card">
-      <div class="finding-card-heading">
-        <div class="finding-badges"><span class="finding-severity ${finding.severity.toLowerCase()}"><i></i>${escapeHtml(finding.severity)}</span><span class="finding-status ${finding.status.toLowerCase()}">${escapeHtml(finding.status)}</span>${confidence ? `<span class="finding-confidence" aria-label="Evidence confidence">${escapeHtml(confidence)} evidence confidence</span>` : ""}</div>
-        <span class="finding-id">${escapeHtml(finding.id)}</span>
+    const isOpen = openFindingIds.has(finding.id) ? " open" : "";
+    const aiProposal = finding.source === "ai";
+    const docsLine = finding.docsReference ? `<span class="ref">${escapeHtml(finding.docsReference)}</span>` : "";
+    const codeLine = finding.codeReference ? `<span class="ref">${escapeHtml(finding.codeReference)}</span>` : "";
+    const context = finding.context ? `<p class="ctx"><b>Change context.</b> ${escapeHtml(finding.context)}</p>` : "";
+    return `<details class="finding sev-${finding.severity.toLowerCase()}" data-finding-id="${escapeHtml(finding.id)}" style="--i:${index}"${isOpen}>
+      <summary>
+        <h3>${escapeHtml(finding.title)}</h3>
+        <svg class="icon chev" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+        <div class="finding-meta"><span class="sev">${escapeHtml(finding.severity)} severity</span><span>${escapeHtml(finding.status)}</span>${confidence ? `<span>${escapeHtml(confidence)} evidence confidence</span>` : ""}<span class="mono">${escapeHtml(finding.codeFile)}</span><span class="mono">${escapeHtml(finding.id)}</span></div>
+      </summary>
+      <div class="finding-body">
+        <div class="pair">
+          <div class="old"><span class="label">Documentation says</span><p>${escapeHtml(finding.outdated || "No excerpt provided.")}</p>${docsLine}</div>
+          <div><span class="label">Code now says</span><code>${escapeHtml(finding.codeValue || "No excerpt provided.")}</code>${codeLine}</div>
+        </div>
+        <div class="fix"><span class="label">${aiProposal ? "AI-proposed documentation change · review before applying" : "Suggested documentation fix"}</span><p>${escapeHtml(finding.suggestion)}</p>${aiProposal ? '<p class="ai-disclosure">Evidence excerpts were matched to retrieved sources, but the AI interpretation and recommendation have not been independently verified.</p>' : ""}</div>
+        ${context}
+        <div class="finding-actions"><button class="btn btn-secondary btn-sm" type="button" data-action="copy" data-finding-id="${escapeHtml(finding.id)}"><svg class="icon tiny" aria-hidden="true"><use href="#i-copy"/></svg>Copy suggestion</button><button class="btn btn-primary btn-sm" type="button" data-action="review" data-finding-id="${escapeHtml(finding.id)}"${reviewed ? " disabled" : ""}>${reviewed ? escapeHtml(finding.status) : "Mark reviewed"}</button></div>
       </div>
-      <h3 class="finding-title">${escapeHtml(finding.title)}</h3>
-      <div class="finding-files"><div class="finding-file"><span>CODE CHANGE</span><code>${escapeHtml(finding.codeReference)}</code></div><div class="finding-file"><span>RELATED DOCUMENTATION</span><code>${escapeHtml(finding.docsFile)}</code></div></div>
-      <div class="finding-mismatch"><div><span class="finding-field-label">OUTDATED DOCUMENTATION</span><p>${escapeHtml(finding.outdated)}</p></div><div><span class="finding-field-label">CURRENT CODE</span><code>${escapeHtml(finding.codeValue)}</code></div></div>
-      <div class="finding-suggestion"><span class="finding-field-label">SUGGESTED DOCUMENTATION FIX</span><p>${escapeHtml(finding.suggestion)}</p></div>
-      <details class="finding-details"><summary>View finding details</summary><div class="finding-detail-grid"><div><span class="finding-field-label">CHANGE CONTEXT</span><p>${escapeHtml(finding.context)}</p></div><div><span class="finding-field-label">DOCUMENTATION SECTION</span><p>${escapeHtml(finding.docsReference)}</p></div></div></details>
-      <div class="finding-actions"><button class="button button-secondary" type="button" data-action="copy" data-finding-id="${escapeHtml(finding.id)}"><svg class="icon tiny" aria-hidden="true"><use href="#i-copy"/></svg>Copy suggestion</button><button class="button button-primary finding-review-button" type="button" data-action="review" data-finding-id="${escapeHtml(finding.id)}"${reviewed ? " disabled" : ""}>${reviewed ? escapeHtml(finding.status) : "Mark reviewed"}</button></div>
-    </article>`;
+    </details>`;
   }).join("");
 
   document.getElementById("findingCount").textContent = visible.length;
@@ -116,7 +136,7 @@ function renderFindings() {
 }
 
 async function apiRequest(path, options = {}) {
-  return window.TraceLensAPI ? window.TraceLensAPI.request(path, options) : Promise.reject(new Error("The API client could not be loaded."));
+  return window.TraceLensAPI.request(path, options);
 }
 
 function setWorkflowStatus(message, kind = "") {
@@ -145,16 +165,16 @@ function setPullRequestOptions(pullRequests) {
 async function checkBackendHealth() {
   try {
     const health = await apiRequest("/health");
-    backendStatus.textContent = "Backend online";
-    backendStatus.classList.remove("offline");
-    backendStatus.classList.add("online");
-    useAIProviderCheckbox.disabled = !health.ai.configured;
+    setBackendStatus("Backend online", true);
+    useAIProviderCheckbox.disabled = !health.ai.configured || !health.ai.analysisEnabled;
     const provider = health.ai.provider || "AI provider";
     useAIProviderCheckbox.nextElementSibling.textContent = `Use ${provider} (optional)`;
     if (health.ai.configurationError) {
       setWorkflowStatus(`${provider} configuration issue: ${health.ai.configurationError} Rule-based analysis will be used.`);
+    } else if (health.ai.configured && health.ai.analysisEnabled) {
+      setWorkflowStatus(`Backend ready. ${provider} is configured and AI analysis is enabled with shared usage limits. Provider connectivity is confirmed only when an AI request succeeds. Rule-based analysis remains available.`);
     } else if (health.ai.configured) {
-      setWorkflowStatus(`Backend ready. ${provider} credentials are configured; provider connectivity is confirmed only when an AI request succeeds. Rule-based analysis remains available.`);
+      setWorkflowStatus(`Backend ready. ${provider} is configured, but AI analysis is disabled for this deployment. Rule-based analysis remains available.`);
     } else {
       const missing = Array.isArray(health.ai.missingSettings) && health.ai.missingSettings.length
         ? ` Missing settings: ${health.ai.missingSettings.join(", ")}.`
@@ -163,9 +183,7 @@ async function checkBackendHealth() {
     }
     return true;
   } catch (error) {
-    backendStatus.textContent = "Backend offline";
-    backendStatus.classList.remove("online");
-    backendStatus.classList.add("offline");
+    setBackendStatus("Backend offline", false);
     useAIProviderCheckbox.disabled = true;
     setWorkflowStatus(`${error.message} No analysis results are available until the backend responds.`, "error");
     return false;
@@ -180,7 +198,7 @@ repositoryForm.addEventListener("submit", async (event) => {
   errorState.hidden = true;
   validatedRepository = null;
   setPullRequestOptions([]);
-  setAnalysisDataState("LIVE MODE", "No live analysis result", "LIVE MODE · READY");
+  setAnalysisDataState("Live mode", "No live analysis result", "Live mode: ready for a repository");
   document.getElementById("resultsRepositoryName").textContent = "No repository selected";
   validateRepositoryButton.disabled = true;
   validateRepositoryButton.textContent = "Validating…";
@@ -226,7 +244,7 @@ repositoryInput.addEventListener("input", () => {
   validateRepositoryButton.textContent = "Validate repository";
   validatedRepository = null;
   setPullRequestOptions([]);
-  setAnalysisDataState("LIVE MODE", "No live analysis result", "LIVE MODE · READY");
+  setAnalysisDataState("Live mode", "No live analysis result", "Live mode: ready for a repository");
   document.getElementById("resultsRepositoryName").textContent = "No repository selected";
   setWorkflowStatus("Validate the updated repository URL before selecting a pull request.");
 });
@@ -236,7 +254,7 @@ pullRequestSelect.addEventListener("change", () => {
   clearDisplayedResults();
   loadingState.hidden = true;
   errorState.hidden = true;
-  setAnalysisDataState("LIVE MODE", "Pull request not analyzed", "LIVE MODE · READY");
+  setAnalysisDataState("Live mode", "Pull request not analyzed", "Live mode: ready for a repository");
   analyzePullRequestButton.disabled = !validatedRepository || !pullRequestSelect.value;
   if (pullRequestSelect.value) {
     setWorkflowStatus(`Pull request #${pullRequestSelect.value} selected. Run analysis to load current results.`);
@@ -279,10 +297,10 @@ function getSelectedAnalysisRequest() {
 async function analyzePullRequest(request) {
   const requestSequence = ++analysisRequestSequence;
   clearDisplayedResults();
-  loadingState.querySelector("strong").textContent = "Fetching changed files and documentation...";
+  document.getElementById("loadingText").textContent = "Fetching changed files and documentation, then comparing them…";
   loadingState.hidden = false;
   errorState.hidden = true;
-  setAnalysisDataState("ANALYSIS IN PROGRESS", "Live analysis in progress", "LIVE ANALYSIS IN PROGRESS");
+  setAnalysisDataState("Analysis in progress", "Live analysis in progress", "Live analysis in progress");
   setWorkflowStatus("Fetching changed files and documentation for evidence-based analysis.");
   analyzePullRequestButton.disabled = true;
   analyzePullRequestButton.textContent = "Analyzing…";
@@ -304,7 +322,7 @@ async function analyzePullRequest(request) {
     loadingState.hidden = true;
     analysisErrorMessage.textContent = error.message || "The selected pull request could not be analyzed.";
     errorState.hidden = false;
-    setAnalysisDataState("ANALYSIS FAILED", "No current analysis results", "LIVE ANALYSIS FAILED");
+    setAnalysisDataState("Analysis failed", "No current analysis results", "Live analysis failed");
     setWorkflowStatus(`Analysis failed: ${analysisErrorMessage.textContent}`, "error");
   } finally {
     if (requestSequence === analysisRequestSequence) {
@@ -321,21 +339,33 @@ function displayAnalysisResult(result, request) {
   severityFilter.value = "all";
   statusFilter.value = "all";
   loaded = true;
+  openFindingIds.clear();
+  const firstFinding = findings.find((finding) => finding.severity === "High") || findings[0];
+  if (firstFinding) openFindingIds.add(firstFinding.id);
   loadingState.hidden = true;
   errorState.hidden = true;
   document.getElementById("resultsRepositoryName").textContent = result.repository;
-  setAnalysisDataState("LIVE ANALYSIS", "Evidence-backed results", "LIVE REPOSITORY ANALYSIS");
-  renderFindings();
+  setAnalysisDataState("Live analysis", "Evidence-backed results", "Live repository analysis");
+  renderFindings(true);
 
   const warnings = Array.isArray(result.warnings) ? result.warnings : [];
   const provider = result.provider || "rules";
-  const summary = `Analysis complete for ${result.repository}#${request.pullNumber}: ${findings.length} verified finding(s) using ${provider}.`;
+  const summary = `Analysis complete for ${result.repository}#${request.pullNumber}: ${findings.length} evidence-backed finding(s) using ${provider}.`;
   const aiStatus = result.ai?.used
-    ? `${result.ai.provider || "AI provider"} analysis was used; returned findings passed evidence verification.`
+    ? `${result.ai.provider || "AI provider"} analysis was used. Cited excerpts matched retrieved sources, but AI interpretations and recommendations are not independently validated and need human review.`
     : request.useAi
       ? "AI was not used; this result came from rule-based fallback."
       : "AI was not requested; this result is rule-based.";
   setWorkflowStatus([summary, aiStatus, ...warnings].join(" "), "success");
+  document.getElementById("analysisSourceText").textContent = [
+    result.ai?.used
+      ? `AI-assisted analysis by ${result.ai.provider || "the configured provider"}.`
+      : request.useAi
+        ? "AI was requested but not used, so this result is rule-based."
+        : "Rule-based analysis. No AI provider was used.",
+    "A finding is listed only when its evidence was found in the changed lines and the retrieved documentation. Please still review each one before editing documentation."
+  ].join(" ");
+  sourceNote.hidden = false;
 }
 
 analyzePullRequestButton.addEventListener("click", async () => {
@@ -375,9 +405,9 @@ async function copySuggestion(finding) {
   }
 }
 
-searchInput.addEventListener("input", renderFindings);
-severityFilter.addEventListener("change", renderFindings);
-statusFilter.addEventListener("change", renderFindings);
+searchInput.addEventListener("input", () => renderFindings());
+severityFilter.addEventListener("change", () => renderFindings());
+statusFilter.addEventListener("change", () => renderFindings());
 document.getElementById("clearFilters").addEventListener("click", () => {
   searchInput.value = "";
   severityFilter.value = "all";
@@ -393,6 +423,12 @@ retryAnalysisButton.addEventListener("click", async () => {
   }
   await analyzePullRequest(request);
 });
+findingsList.addEventListener("toggle", (event) => {
+  const id = event.target.dataset?.findingId;
+  if (!id) return;
+  if (event.target.open) openFindingIds.add(id);
+  else openFindingIds.delete(id);
+}, true);
 findingsList.addEventListener("click", (event) => {
   const button = event.target.closest("button[data-action]");
   if (!button) return;
@@ -405,30 +441,6 @@ findingsList.addEventListener("click", (event) => {
     showToast(`${finding.id} marked as reviewed`);
   }
 });
-const resultsMenuButton = document.getElementById("resultsMenuButton");
-const resultsNavigation = document.getElementById("resultsNavigation");
-
-resultsMenuButton.addEventListener("click", () => {
-  const open = !resultsNavigation.classList.contains("open");
-  resultsNavigation.classList.toggle("open", open);
-  resultsMenuButton.setAttribute("aria-expanded", String(open));
-  resultsMenuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
-});
-resultsNavigation.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    resultsNavigation.classList.remove("open");
-    resultsMenuButton.setAttribute("aria-expanded", "false");
-    resultsMenuButton.setAttribute("aria-label", "Open navigation");
-  });
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    resultsNavigation.classList.remove("open");
-    resultsMenuButton.setAttribute("aria-expanded", "false");
-    resultsMenuButton.setAttribute("aria-label", "Open navigation");
-  }
-});
-
 async function loadSharedAnalysis() {
   const parameters = new URLSearchParams(window.location.search);
   const analysisId = parameters.get("analysisId");
@@ -482,10 +494,10 @@ async function initializeResultsPage() {
     loadingState.hidden = true;
     analysisErrorMessage.textContent = error.message;
     errorState.hidden = false;
-    setAnalysisDataState("ANALYSIS UNAVAILABLE", "No current analysis result", "LIVE ANALYSIS · UNAVAILABLE");
+    setAnalysisDataState("Analysis unavailable", "No current analysis result", "Live analysis unavailable");
     setWorkflowStatus(`Could not load the saved analysis: ${error.message}`, "error");
   }
 }
 
-setAnalysisDataState("LIVE MODE", "No live analysis result", "LIVE MODE · READY");
+setAnalysisDataState("Live mode", "No live analysis result", "Live mode: ready for a repository");
 initializeResultsPage();

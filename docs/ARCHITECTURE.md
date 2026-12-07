@@ -21,7 +21,7 @@ Browser
 2. The GitHub service confirms that it is public and lists current open pull requests.
 3. Selecting a PR retrieves its metadata, changed files and available patches, then ranks and fetches supported repository documentation.
 4. The rule engine compares changed code lines with retrieved documentation. It does not emit a finding merely because a file changed.
-5. If explicitly requested and configured, an AI provider may propose additional findings. The analysis service retains a proposal only if its code excerpt matches a changed diff line and its documentation excerpt occurs in a fetched document.
+5. AI analysis is disabled by default for this public service. When explicitly enabled and requested, a configured provider may propose findings. Repository content is treated as untrusted input and the service retains a proposal only if its code excerpt matches a changed diff line and its documentation excerpt occurs in a fetched document. Matching evidence does not independently verify the AI interpretation or recommendation; those remain proposals for human review.
 6. Results include evidence, severity, qualitative confidence, provider status, and warnings. The frontend distinguishes completed zero-finding results from request failures.
 
 ## Components
@@ -32,6 +32,7 @@ Browser
 - `backend/src/services/rule-analysis.js` detects a limited set of documented defaults, ranges, and exported symbols.
 - `backend/src/services/analysis-service.js` combines rules with optional AI suggestions, validates evidence, and stores results temporarily.
 - `backend/src/services/openai-compatible-service.js` handles optional provider requests without exposing keys to the browser.
+- AI provider calls are opt-in through the server-only `AI_ANALYSIS_ENABLED` setting and are capped at 20 per hour per server instance, in addition to the per-IP analysis limiter.
 - `live-dashboard.js` drives the default live repository workflow. `analysis-results.js` displays a retrieved result or runs an analysis.
 - `script.js` powers an explicit demo preview only.
 

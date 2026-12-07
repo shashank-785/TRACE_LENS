@@ -22,6 +22,7 @@ const corsOrigins = (process.env.CORS_ORIGIN || "http://localhost:4175,http://12
 module.exports = Object.freeze({
   port: parsePort(process.env.PORT),
   githubToken: (process.env.GITHUB_TOKEN || "").trim(),
+  aiAnalysisEnabled: process.env.AI_ANALYSIS_ENABLED === "true",
   corsOrigins,
   aiProvider: loadAIProviderSettings()
 });

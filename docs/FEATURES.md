@@ -14,7 +14,7 @@
 
 ## Optional AI
 
-NVIDIA NIM, BharatCode, and generic OpenAI-compatible providers can be configured through backend environment settings. AI results are optional and pass an evidence-verification gate. The rule engine remains the fallback. Configuration status alone is not proof of provider connectivity.
+NVIDIA NIM, BharatCode, and generic OpenAI-compatible providers can be configured through backend environment settings. AI analysis is disabled by default; enabling it requires `AI_ANALYSIS_ENABLED=true` on the server and configured provider-side usage budgets. Requests have a shared per-instance cap. AI excerpts are checked against source evidence, but generated interpretations and suggestions remain proposals for human review. The rule engine remains the fallback. Configuration status alone is not proof of provider connectivity.
 
 ## Demo and appearance
 

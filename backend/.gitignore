@@ -14,3 +14,28 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Node dependencies, logs, and temporary files
+node_modules/
+*.log
+npm-debug.log*
+*.tmp
+*.temp
+*.swp
+*.swo
+
+# Local databases and operating-system artifacts
+*.db
+*.sqlite
+*.sqlite3
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/

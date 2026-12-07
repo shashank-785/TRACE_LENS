@@ -1,18 +1,18 @@
 "use strict";
 
 (() => {
-  const API_BASE_URL = `${window.location.origin}/api`;
+  const baseUrl = `${window.location.origin}/api`;
 
   async function request(path, options = {}) {
-    const timeoutMs = Number(options.timeoutMs) || 15000;
+    const { timeoutMs = 15000, ...fetchOptions } = options;
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), timeoutMs);
 
     try {
-      const response = await fetch(`${API_BASE_URL}${path}`, {
-        ...options,
+      const response = await fetch(`${baseUrl}${path}`, {
+        ...fetchOptions,
         signal: controller.signal,
-        headers: { Accept: "application/json", ...(options.headers || {}) }
+        headers: { Accept: "application/json", ...(fetchOptions.headers || {}) }
       });
       const payload = await response.json().catch(() => null);
       if (!response.ok || !payload || payload.success !== true) {
@@ -32,5 +32,5 @@
     }
   }
 
-  window.TraceLensAPI = { baseUrl: API_BASE_URL, request };
+  window.TraceLensAPI = { request };
 })();
