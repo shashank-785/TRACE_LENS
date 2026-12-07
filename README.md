@@ -1,7 +1,5 @@
 # TRACE LENS
 
-**Official tagline:** Never let your documentation fall behind.
-
 TRACE LENS checks whether a pull request changed behavior that repository documentation still describes differently. It retrieves a public GitHub pull request diff and related documentation, compares them with conservative rules, and reports only findings with source evidence.
 
 **Live website:** https://trace-lens-id9k.onrender.com/
@@ -14,7 +12,7 @@ TRACE LENS checks whether a pull request changed behavior that repository docume
 - Optional OpenAI-compatible AI providers, including NVIDIA NIM and BharatCode. AI suggestions are accepted only when evidence matches both a changed diff line and retrieved documentation; rule analysis remains available as fallback.
 - Analysis results with source/documentation paths, evidence excerpts, suggested corrections, severity, confidence, and warnings.
 - An explicit demo preview that is separate from the live workflow. Live mode is the default and does not display sample repository metrics or findings.
-- Light/dark theme selection.
+- A sidebar workspace (Overview, Pull requests, Documentation, Analysis results, Settings) with a searchable pull request list, expandable findings, a collapsible sidebar and light/dark themes. See [DESIGN.md](DESIGN.md).
 
 Document upload is **unavailable**. The upload page does not select, transmit, store, or analyze files. Live analysis uses supported documents fetched from the selected public GitHub repository.
 

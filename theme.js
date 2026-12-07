@@ -15,7 +15,7 @@
   function applyTheme(theme, persist = false) {
     document.documentElement.dataset.theme = theme;
     const themeColor = document.querySelector('meta[name="theme-color"]');
-    if (themeColor) themeColor.content = theme === "light" ? "#f5f3fb" : "#090611";
+    if (themeColor) themeColor.content = theme === "light" ? "#f7f4fc" : "#08070d";
 
     document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
       const nextTheme = theme === "light" ? "dark" : "light";

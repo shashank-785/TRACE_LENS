@@ -3,101 +3,90 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090611">
-  <meta name="description" content="Upload documentation to the TRACE LENS demo workspace">
-  <title>TRACE LENS — Document Upload</title>
+  <meta name="theme-color" content="#08070d">
+  <meta name="description" content="Document upload is unavailable in TRACE LENS. Documentation is read from the selected public GitHub repository.">
+  <title>Document upload · TRACE LENS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;600;700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="theme.js"></script>
+  <script src="shell.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
-<body class="upload-page">
+<body data-nav="documentation" data-page="upload">
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 11h5M10.5 8.5v5"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-git-pull" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v12m12-6V9a6 6 0 0 0-6-6h-1m0 0 3-3m-3 3 3 3"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5v17m5-15h7m-7 4h7"/></symbol>
-    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></symbol>
-    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4m0 4h.01"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6m-12 5h8m-8 4h8"/></symbol>
-    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
-    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6m-11 5L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6m-12 5h8m-8 4h8"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19 4.77 5.07 5.07 0 0 0 18.91 1S17.73.65 15 2.48a13.38 13.38 0 0 0-7 0C5.27.65 4.09 1 4.09 1A5.07 5.07 0 0 0 4 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 8 18.13V22"/></symbol>
   </svg>
-
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="index.html#overview" aria-label="TRACE LENS Dashboard">
-      <span class="brand-mark"><svg class="icon"><use href="#i-lens"/></svg></span>
-      <span class="brand-name">TRACE<span>LENS</span></span>
-    </a>
-    <span class="topbar-divider"></span>
-    <a class="upload-repo-link" href="index.html#overview"><span class="repo-mini-icon" aria-hidden="true">⌘</span><span>No repository selected</span></a>
-    <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><svg class="icon"><use href="#i-menu"/></svg></button>
-    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-      <a class="nav-link" href="index.html#overview"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</a>
-      <a class="nav-link" href="index.html#livePullRequests"><svg class="icon"><use href="#i-git-pull"/></svg>Pull requests</a>
-      <a class="nav-link" href="index.html#liveDocumentation"><svg class="icon"><use href="#i-book"/></svg>Documentation</a>
-      <a class="nav-link active" href="document-upload.html" aria-current="page"><svg class="icon"><use href="#i-upload"/></svg>Document Upload</a>
-      <a class="nav-link" href="analysis-results.html"><svg class="icon"><use href="#i-alert"/></svg>Analysis Results</a>
-      <a class="nav-link" href="index.html#demoPreview"><svg class="icon"><use href="#i-history"/></svg>Demo preview</a>
-    </nav>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode">
-      <span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☼</span><span class="theme-toggle-label" data-theme-label>Light mode</span>
-    </button>
-    <div class="topbar-right">
-      <div class="connection"><span class="connection-dot"></span><span>GitHub <b>not connected</b></span></div>
-    </div>
-  </header>
-
-  <main class="app-shell upload-shell">
-    <div class="upload-page-heading">
-      <div>
-        <div class="breadcrumb"><a href="index.html#overview">WORKSPACE</a><svg class="icon tiny"><use href="#i-chevron-right"/></svg><span>DOCUMENT UPLOAD</span></div>
-        <span class="upload-eyebrow">LIVE WORKFLOW</span>
-        <h1>Document upload is unavailable</h1>
-        <p class="page-subtitle">Uploaded files are not accepted by the backend or included in analysis.</p>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <a class="brand" href="index.html#overview" aria-label="TRACE LENS overview">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-lens"/></svg></span>
+        <span class="brand-name">TRACE<span>LENS</span></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="index.html#overview" data-nav="overview" aria-label="Overview" title="Overview"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Overview</span></a>
+        <a href="index.html#pull-requests" data-nav="pull-requests" aria-label="Pull requests" title="Pull requests"><svg class="icon" aria-hidden="true"><use href="#i-git-pull"/></svg><span>Pull requests</span></a>
+        <a href="index.html#documentation" data-nav="documentation" aria-label="Documentation" title="Documentation"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Documentation</span></a>
+        <a href="analysis-results.html" data-nav="results" aria-label="Analysis results" title="Analysis results"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Analysis results</span></a>
+        <a href="index.html#settings" data-nav="settings" aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-status" id="uploadBackendStatus" role="status"><span>Checking backend…</span></div>
+        <button class="collapse-btn" id="collapseBtn" type="button" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg><span>Collapse</span></button>
       </div>
-      <span class="demo-pill"><span></span> NOT IMPLEMENTED</span>
-    </div>
-
-    <div class="upload-layout">
-      <section class="panel standalone-upload-panel" aria-labelledby="documentUploadTitle">
-        <div class="panel-header upload-header">
-          <div class="panel-title-block">
-            <div class="panel-heading-line"><span class="upload-heading-icon"><svg class="icon"><use href="#i-upload"/></svg></span><h2 id="documentUploadTitle">No file is uploaded or stored</h2></div>
-            <p>This page does not select, transmit, or prepare local files.</p>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open navigation"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <span class="repo-chip"><svg class="icon tiny" aria-hidden="true"><use href="#i-book"/></svg><b>Documentation sources</b></span>
+        <div class="topbar-right">
+          <span class="hide-sm">GitHub <b>not connected</b></span>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span data-theme-icon aria-hidden="true">☼</span><span class="theme-label" data-theme-label>Light mode</span></button>
+        </div>
+      </header>
+      <div class="content">
+        <section class="view" aria-labelledby="uploadHeading">
+          <div class="view-head">
+            <div><h1 id="uploadHeading">Document upload is unavailable</h1><p>Uploaded files are not accepted by the backend or included in analysis.</p></div>
+            <span class="tag demo">Not implemented</span>
           </div>
-          <span class="upload-demo-tag">UNAVAILABLE</span>
-        </div>
-        <div class="upload-content live-upload-unavailable">
-          <p>TRACE LENS currently retrieves README and supported documentation files from a public GitHub repository. Those repository documents are sent to the analysis engine with the selected pull request diff.</p>
-          <a class="button button-primary" href="index.html#overview">Analyze a public repository</a>
-        </div>
-      </section>
-
-      <aside class="upload-guidance">
-        <section class="panel upload-guide-card">
-          <span class="upload-guide-icon"><svg class="icon"><use href="#i-file"/></svg></span>
-          <h2>Documentation sources</h2>
-          <p>Live analysis uses documentation retrieved from the selected public GitHub repository.</p>
-          <div class="format-list"><span>README</span><span>Markdown</span><span>Text docs</span></div>
+          <div class="two-col">
+            <section class="surface notice" aria-labelledby="documentUploadTitle">
+              <h2 id="documentUploadTitle" style="font-size:21px">No file is uploaded or stored</h2>
+              <p class="muted">This page does not select, transmit, or prepare local files.</p>
+              <p>TRACE LENS currently retrieves README and supported documentation files from a public GitHub repository. Those repository documents are sent to the analysis engine with the selected pull request diff.</p>
+              <a class="btn btn-primary" href="index.html#overview">Analyze a public repository</a>
+            </section>
+            <aside class="surface notice" aria-labelledby="sourcesHeading">
+              <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span>
+              <h2 id="sourcesHeading" style="font-size:19px">Documentation sources</h2>
+              <p class="muted">Live analysis uses documentation retrieved from the selected public GitHub repository.</p>
+              <div class="doc-formats"><span class="tag plain">README</span><span class="tag plain">Markdown</span><span class="tag plain">Text docs</span></div>
+              <p class="muted" style="font-size:14px"><b style="color:var(--text)">Local files stay local.</b> This page does not read or send files from your device.</p>
+            </aside>
+          </div>
         </section>
-        <section class="upload-privacy-note">
-          <span class="privacy-check"><svg class="icon"><use href="#i-check"/></svg></span>
-          <div><strong>Local files stay local</strong><p>This page does not read or send files from your device.</p></div>
-        </section>
-      </aside>
+        <footer class="page-foot"><span>TRACE LENS · Documentation that stays in sync.</span><span>Upload unavailable: no browser-only success is simulated.</span></footer>
+      </div>
     </div>
-
-    <footer class="page-footer"><span><span class="footer-mark">◈</span> TRACE LENS <span class="footer-separator">/</span> <span>Documentation that stays in sync.</span></span><span>UPLOAD UNAVAILABLE · No browser-only success is simulated</span></footer>
-  </main>
-  <script src="navigation.js"></script>
+  </div>
   <script src="document-upload.js"></script>
 </body>
 </html>

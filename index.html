@@ -4,325 +4,257 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#08070d">
-  <meta name="description" content="TRACE LENS compares pull request code changes with project documentation and highlights potential mismatches for developer review.">
-  <title>TRACE LENS — Never let your documentation fall behind</title>
+  <meta name="description" content="TRACE LENS compares pull request code changes with project documentation and highlights documentation drift for developer review.">
+  <title>Overview · TRACE LENS</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;600;700&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <script src="theme.js"></script>
+  <script src="shell.js"></script>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-nav="overview" data-page="index">
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="i-lens" viewBox="0 0 24 24">
-      <path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z"/>
-      <circle cx="12" cy="12" r="3.2"/>
-      <path d="M5 5v3M19 5v3M5 19v-3M19 19v-3"/>
-    </symbol>
+    <symbol id="i-lens" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M8 11h5M10.5 8.5v5"/></symbol>
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
     <symbol id="i-git-pull" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v12m12-6V9a6 6 0 0 0-6-6h-1m0 0 3-3m-3 3 3 3"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5v17m5-15h7m-7 4h7"/></symbol>
-    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/></symbol>
-    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
-    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
-    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19 4.77 5.07 5.07 0 0 0 18.91 1S17.73.65 15 2.48a13.38 13.38 0 0 0-7 0C5.27.65 4.09 1 4.09 1A5.07 5.07 0 0 0 4 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 8 18.13V22"/></symbol>
-    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
-    <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M4 12h16"/></symbol>
-    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
-    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
     <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.7 3.86a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4m0 4h.01"/></symbol>
-    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6m-12 5h8m-8 4h8"/></symbol>
-    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 16v4h16v-4"/></symbol>
-    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6m-11 5L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 7h10m4 0h2M4 17h2m4 0h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol>
-    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10m-7 5h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6m-11 5L21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3Z"/><path d="m19 14 1.1 2.9L23 18l-2.9 1.1L19 22l-1.1-2.9L15 18l2.9-1.1L19 14Z"/></symbol>
-    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M7 17 17 7M7 7h10v10"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6m-12 5h8m-8 4h8"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 19 4.77 5.07 5.07 0 0 0 18.91 1S17.73.65 15 2.48a13.38 13.38 0 0 0-7 0C5.27.65 4.09 1 4.09 1A5.07 5.07 0 0 0 4 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 8 18.13V22"/></symbol>
   </svg>
-
-  <div class="ambient ambient-one"></div>
-  <div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#overview" aria-label="TRACE LENS home">
-      <span class="brand-mark"><svg class="icon"><use href="#i-lens"/></svg></span>
-      <span class="brand-name">TRACE<span>LENS</span></span>
-    </a>
-    <span class="topbar-divider"></span>
-    <div class="repo-picker-wrap" id="repoPickerWrap" hidden>
-      <button class="repo-picker" id="repoPicker" aria-expanded="false" aria-haspopup="listbox">
-        <span class="repo-mini-icon">⌘</span>
-        <span id="currentRepo">Demo repository</span>
-        <svg class="icon tiny"><use href="#i-chevron"/></svg>
-      </button>
-      <div class="repo-menu" id="repoMenu" role="listbox" aria-label="Choose a demo repository" hidden>
-        <div class="menu-eyebrow">DEMO REPOSITORIES</div>
-        <button role="option" data-repo="trace-lens/demo-project" aria-selected="true"><span class="repo-dot"></span>trace-lens/demo-project<span class="selected-mark">✓</span></button>
-        <button role="option" data-repo="acme/payments-api"><span class="repo-dot blue"></span>acme/payments-api</button>
-        <button role="option" data-repo="northstar/platform"><span class="repo-dot pink"></span>northstar/platform</button>
-        <div class="menu-foot">Sample data · not connected to GitHub</div>
+  <div class="shell">
+    <aside class="sidebar" id="sidebar" aria-label="Sidebar">
+      <a class="brand" href="#overview" aria-label="TRACE LENS overview">
+        <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-lens"/></svg></span>
+        <span class="brand-name">TRACE<span>LENS</span></span>
+      </a>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="#overview" data-nav="overview" aria-label="Overview" title="Overview"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg><span>Overview</span></a>
+        <a href="#pull-requests" data-nav="pull-requests" aria-label="Pull requests" title="Pull requests"><svg class="icon" aria-hidden="true"><use href="#i-git-pull"/></svg><span>Pull requests</span></a>
+        <a href="#documentation" data-nav="documentation" aria-label="Documentation" title="Documentation"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>Documentation</span></a>
+        <a href="analysis-results.html" data-nav="results" aria-label="Analysis results" title="Analysis results"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg><span>Analysis results</span></a>
+        <a href="#settings" data-nav="settings" aria-label="Settings" title="Settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span>Settings</span></a>
+      </nav>
+      <div class="sidebar-foot">
+        <div class="sidebar-status" id="liveBackendStatus" role="status"><span>Checking backend…</span></div>
+        <button class="collapse-btn" id="collapseBtn" type="button" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg><span>Collapse</span></button>
       </div>
-    </div>
-    <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav"><svg class="icon"><use href="#i-menu"/></svg></button>
-    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-      <a class="nav-link active" href="#overview" aria-current="page"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</a>
-      <a class="nav-link" href="#livePullRequests"><svg class="icon"><use href="#i-git-pull"/></svg>Pull requests</a>
-      <a class="nav-link" href="#liveDocumentation"><svg class="icon"><use href="#i-book"/></svg>Documentation</a>
-      <a class="nav-link" href="document-upload.html"><svg class="icon"><use href="#i-upload"/></svg>Document Upload</a>
-      <a class="nav-link" href="analysis-results.html" aria-label="Analysis Results"><svg class="icon"><use href="#i-alert"/></svg>Analysis Results</a>
-      <a class="nav-link" href="#demoPreview"><svg class="icon"><use href="#i-history"/></svg>Demo preview</a>
-    </nav>
-    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode">
-      <span class="theme-toggle-icon" data-theme-icon aria-hidden="true">☼</span><span class="theme-toggle-label" data-theme-label>Light mode</span>
-    </button>
-    <div class="topbar-right">
-      <div class="connection"><span class="connection-dot"></span><span>GitHub <b id="headerGitHubStatus">not connected</b></span></div>
-      <span class="topbar-divider slim"></span>
-      <div class="last-scan"><span>LAST ANALYSIS</span><strong id="lastScanTime">No analysis yet</strong></div>
-      <button class="avatar" aria-label="TRACE LENS">TL</button>
-    </div>
-  </header>
-
-  <main class="app-shell live-shell" id="overview">
-    <div class="page-heading">
-      <div>
-        <div class="breadcrumb"><span>WORKSPACE</span><svg class="icon tiny"><use href="#i-chevron-right"/></svg><span>LIVE REPOSITORY ANALYSIS</span></div>
-        <div class="heading-row">
-          <div>
-            <h1>Your code changes. We find what docs miss.</h1>
-            <p class="page-subtitle">AI-powered documentation intelligence for pull requests and modern development teams.</p>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-btn menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="Open navigation"><svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+        <span class="repo-chip" id="liveRepoChip"><svg class="icon tiny" aria-hidden="true"><use href="#i-github"/></svg><b id="liveCurrentRepo">No repository connected</b></span>
+        <div class="repo-menu-wrap" id="repoPickerWrap" hidden>
+          <button class="repo-picker" id="repoPicker" type="button" aria-expanded="false" aria-haspopup="listbox"><svg class="icon tiny" aria-hidden="true"><use href="#i-github"/></svg><span id="currentRepo">trace-lens/demo-project</span></button>
+          <div class="repo-menu" id="repoMenu" role="listbox" aria-label="Choose a demo repository" hidden>
+            <button role="option" type="button" data-repo="trace-lens/demo-project" aria-selected="true"><span class="repo-dot"></span>trace-lens/demo-project<span class="selected-mark">✓</span></button>
+            <button role="option" type="button" data-repo="acme/payments-api"><span class="repo-dot blue"></span>acme/payments-api</button>
+            <button role="option" type="button" data-repo="northstar/platform"><span class="repo-dot pink"></span>northstar/platform</button>
+            <div class="menu-foot">Sample data, not connected to GitHub.</div>
           </div>
-          <span class="live-pill"><span></span> LIVE MODE</span>
         </div>
-      </div>
-      <div class="heading-actions">
-        <span class="scan-label"><span class="scan-pulse"></span><span id="liveBackendStatus">Checking backend…</span></span>
-        <button class="button button-secondary" id="showDemoMode" type="button">Open demo preview</button>
-      </div>
-    </div>
-
-    <section class="panel live-connect-panel" aria-labelledby="liveRepositoryHeading">
-      <div class="panel-header">
-        <div class="panel-title-block">
-          <div class="panel-heading-line">          <h2 id="liveRepositoryHeading">Analyze a GitHub repository</h2></div>
-          <p>Private repositories are not supported. Repository data and pull requests are retrieved from the GitHub API.</p>
+        <div class="topbar-right">
+          <span class="hide-sm">GitHub <b id="headerGitHubStatus">not connected</b></span>
+          <span class="hide-sm">Last analysis <b id="lastScanTime">none yet</b></span>
+          <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span data-theme-icon aria-hidden="true">☼</span><span class="theme-label" data-theme-label>Light mode</span></button>
         </div>
-        <span class="backend-status" id="liveAiStatus" role="status">Checking AI configuration…</span>
-      </div>
-      <form class="live-repository-form" id="liveRepositoryForm">
-        <label for="liveRepositoryUrl">GitHub repository URL
-          <input id="liveRepositoryUrl" name="repositoryUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://github.com/owner/repository" required>
-        </label>
-        <button class="button button-primary" id="liveConnectButton" type="submit">Validate repository</button>
-      </form>
-      <p class="live-workflow-status" id="liveWorkflowStatus" role="status" aria-live="polite">Enter a public repository URL to begin. No sample statistics or findings are shown in live mode.</p>
-      <button class="text-button live-retry" id="liveRetryButton" type="button" hidden>Retry repository request</button>
-    </section>
+      </header>
+      <div class="content">
 
-    <section class="live-stat-grid" aria-label="Selected repository data">
-      <article class="panel live-stat-card"><span>OPEN PULL REQUESTS</span><strong id="liveOpenPullRequestCount">—</strong><small>Live GitHub API response</small></article>
-      <article class="panel live-stat-card"><span>CHANGED FILES</span><strong id="liveChangedFileCount">—</strong><small id="liveChangedFileNote">Select an open pull request</small></article>
-      <article class="panel live-stat-card"><span>VERIFIED FINDINGS</span><strong id="liveFindingCount">—</strong><small id="liveFindingNote">Run an analysis to see results</small></article>
-    </section>
-
-    <div class="live-content-grid">
-      <section class="panel live-pr-panel" id="livePullRequests" aria-labelledby="livePullRequestsHeading">
-        <div class="panel-header">
-          <div class="panel-title-block"><div class="panel-heading-line"><h2 id="livePullRequestsHeading">Open pull requests</h2><span class="count-pill" id="livePullRequestCount">—</span></div><p id="liveRepositoryName">No repository selected</p></div>
-        </div>
-        <div class="live-table-scroll">
-          <table class="live-pr-table">
-            <thead><tr><th>Pull request</th><th>Author</th><th>Status</th><th>Action</th></tr></thead>
-            <tbody id="livePullRequestRows"></tbody>
-          </table>
-          <div class="live-empty-state" id="livePullRequestEmpty">Validate a public repository to load its real open pull requests.</div>
-        </div>
-      </section>
-
-      <section class="panel live-selection-panel" id="liveDocumentation" aria-labelledby="liveSelectionHeading">
-        <div class="panel-header">
-          <div class="panel-title-block"><div class="panel-heading-line"><h2 id="liveSelectionHeading">Selected pull request</h2></div><p id="liveSelectionStatus">Choose a pull request to retrieve its changed files and related documentation.</p></div>
-        </div>
-        <div class="live-selection-details">
-          <a id="livePullRequestLink" class="live-pr-title" href="#" target="_blank" rel="noopener noreferrer" hidden></a>
-          <div class="live-detail-stats"><span>Changed files<strong id="liveSelectedFileCount">—</strong></span><span>Relevant documents<strong id="liveDocumentCount">—</strong></span></div>
-          <p class="live-doc-list" id="liveDocumentList">Documentation paths will appear after a pull request is selected.</p>
-          <button class="button button-primary" id="liveAnalyzeButton" type="button" disabled>Analyze selected pull request</button>
-        </div>
-      </section>
-    </div>
-
-    <section class="panel live-result-panel" id="liveAnalysisResult" aria-labelledby="liveResultHeading" hidden>
-      <div class="panel-header">
-        <div class="panel-title-block"><div class="panel-heading-line"><h2 id="liveResultHeading">Analysis result</h2></div><p id="liveResultSummary"></p></div>
-        <a class="button button-secondary" id="liveViewResults" href="analysis-results.html" hidden>View evidence and findings</a>
-      </div>
-      <p class="live-result-message" id="liveResultMessage" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="panel live-demo-panel" id="demoPreview">
-      <div><span class="live-demo-kicker">DEMO PREVIEW</span><h2>Want to see the sample dashboard?</h2><p>Demo data is illustrative and is never presented as live repository analysis.</p></div>
-      <button class="button button-secondary" type="button" id="showDemoModeFooter">Open demo preview</button>
-    </section>
-
-    <footer class="page-footer"><span><span class="footer-mark">◈</span> TRACE LENS <span class="footer-separator">/</span> <span>Documentation that stays in sync.</span></span><span>LIVE MODE · Results come from the backend API</span></footer>
-  </main>
-
-  <main class="app-shell" id="demoDashboard" hidden>
-    <div class="page-heading">
-      <div>
-        <div class="breadcrumb"><span>WORKSPACE</span><svg class="icon tiny"><use href="#i-chevron-right"/></svg><span>CODE &amp; DOCS REVIEW</span></div>
-        <div class="heading-row">
-          <div>
-            <h1>Catch outdated docs before merge.</h1>
-            <p class="page-subtitle">TRACE LENS compares changed code with project documentation and flags possible mismatches for your review.</p>
-          </div>
-          <span class="demo-pill"><span></span> DEMO DATA</span>
-        </div>
-      </div>
-      <div class="heading-actions">
-        <span class="scan-label"><span class="scan-pulse"></span>Demo environment</span>
-        <button class="button button-secondary" id="showLiveMode" type="button">Back to live mode</button>
-        <button class="button button-primary" id="scanButton"><svg class="icon"><use href="#i-scan"/></svg><span>Try a sample scan</span></button>
-      </div>
-    </div>
-
-    <div class="dashboard-grid">
-      <aside class="metrics-column" aria-label="Repository metrics">
-        <div class="section-kicker"><span>REPOSITORY HEALTH</span><span class="kicker-line"></span><span class="muted-mono">7D</span></div>
-        <article class="metric-card health-card">
-          <div class="metric-top"><span class="metric-icon purple"><svg class="icon"><use href="#i-spark"/></svg></span><span class="metric-label">Documentation health</span><button class="info-button" title="Based on documentation coverage and detected drift">i</button></div>
-          <div class="health-value"><strong>86</strong><span>/ 100</span><span class="quality-badge">GOOD</span></div>
-          <div class="health-track"><span style="width:86%"></span></div>
-          <div class="metric-foot"><span>Above your 80-point target</span><span class="trend positive"><svg class="icon tiny"><use href="#i-arrow-up"/></svg> 4.2%</span></div>
-        </article>
-        <article class="metric-card">
-          <div class="metric-top"><span class="metric-icon amber"><svg class="icon"><use href="#i-alert"/></svg></span><span class="metric-label">Documentation drift</span><span class="mini-status warning">REVIEW</span></div>
-          <div class="metric-value"><strong>07</strong><span class="metric-context">open findings</span></div>
-          <div class="metric-foot"><span>Issues requiring review</span><span class="metric-foot-icon amber-text">↗</span></div>
-        </article>
-        <article class="metric-card">
-          <div class="metric-top"><span class="metric-icon violet"><svg class="icon"><use href="#i-book"/></svg></span><span class="metric-label">Active documentation rules</span></div>
-          <div class="metric-value"><strong>18</strong><span class="metric-context">enabled</span></div>
-          <div class="metric-foot"><span>Applied across repository</span><span class="metric-foot-icon">→</span></div>
-        </article>
-        <article class="metric-card">
-          <div class="metric-top"><span class="metric-icon blue"><svg class="icon"><use href="#i-check"/></svg></span><span class="metric-label">Statements checked</span></div>
-          <div class="metric-value"><strong>142</strong><span class="metric-context">statements</span></div>
-          <div class="metric-foot"><span>Last 7 days</span><span class="tiny-bars" aria-label="Activity rising"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
-        </article>
-        <article class="metric-card">
-          <div class="metric-top"><span class="metric-icon red"><svg class="icon"><use href="#i-git-pull"/></svg></span><span class="metric-label">Pull requests blocked</span></div>
-          <div class="metric-value"><strong>03</strong><span class="metric-context">this week</span></div>
-          <div class="metric-foot"><span>Potential documentation mismatches</span><span class="metric-foot-icon red-text">!</span></div>
-        </article>
-        <div class="rules-note"><span class="rules-note-icon"><svg class="icon tiny"><use href="#i-spark"/></svg></span><span><b>Spot drift where it matters</b><br>API values, configuration &amp; setup guidance</span><svg class="icon tiny rules-arrow"><use href="#i-chevron-right"/></svg></div>
-      </aside>
-
-      <section class="main-column" aria-label="Repository analysis">
-        <section class="panel upload-panel" id="document-upload" aria-labelledby="documentUploadTitle">
-          <div class="panel-header upload-header">
-            <div class="panel-title-block">
-              <div class="panel-heading-line"><span class="upload-heading-icon"><svg class="icon"><use href="#i-upload"/></svg></span><h2 id="documentUploadTitle">Document upload is unavailable</h2></div>
-              <p>Local files are not uploaded or included in analysis.</p>
+        <!-- Overview -->
+        <section class="view" data-view="overview" id="overview" aria-labelledby="heroHeading">
+          <div class="hero">
+            <div>
+              <h1 id="heroHeading" tabindex="-1">Your code changes. We find what docs miss.</h1>
+              <p class="hero-sub">Documentation intelligence for modern development teams. Analyze pull requests, detect documentation drift and keep your codebase in sync.</p>
+              <form class="connect" id="liveRepositoryForm">
+                <label class="sr-only" for="liveRepositoryUrl">GitHub repository URL</label>
+                <div class="connect-row">
+                  <input id="liveRepositoryUrl" name="repositoryUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://github.com/owner/repository" required>
+                  <button class="btn btn-primary" id="liveConnectButton" type="submit">Connect repository</button>
+                </div>
+                <p class="connect-note status-line" id="liveWorkflowStatus" role="status" aria-live="polite">Paste a public GitHub repository URL to load its open pull requests.</p>
+                <div><button class="text-link live-retry" id="liveRetryButton" type="button" hidden>Retry repository request</button></div>
+                <p class="connect-note">Want to look around first? <button class="text-link" id="showDemoMode" type="button">Open the demo preview</button></p>
+              </form>
             </div>
-            <span class="upload-demo-tag">UNAVAILABLE</span>
+            <figure class="trace" aria-label="Illustration: a code change and the documentation line it contradicts">
+              <div class="trace-card code" aria-hidden="true">
+                <header><span>src/config.js</span><span>changed</span></header>
+<pre><span class="del">- timeout = 60</span><span class="add">+ timeout = <mark>30</mark></span></pre>
+              </div>
+              <div class="trace-join" aria-hidden="true"><span class="trace-line"></span><span class="trace-link"><svg class="icon tiny" aria-hidden="true"><use href="#i-alert"/></svg> Docs no longer match</span></div>
+              <div class="trace-card docs" aria-hidden="true">
+                <header><span>README.md</span><span>not updated</span></header>
+<pre>Default request timeout is <mark>60 seconds</mark>.</pre>
+              </div>
+              <figcaption class="trace-caption">Illustration of the kind of mismatch TRACE LENS reports.</figcaption>
+            </figure>
           </div>
-          <div class="upload-content live-upload-unavailable">
-            <p>Live analysis retrieves supported documentation from the selected public GitHub repository instead.</p>
-            <a class="button button-secondary" href="document-upload.html">Learn about upload support</a>
-          </div>
+          <ol class="steps" aria-label="How TRACE LENS works" style="list-style:none;padding:0">
+            <li class="step"><h3>Connect a repository</h3><p>Paste a public GitHub URL. TRACE LENS lists the pull requests that are open right now.</p></li>
+            <li class="step"><h3>Choose a pull request</h3><p>It retrieves the changed files along with the README and documentation they relate to.</p></li>
+            <li class="step"><h3>Review the drift</h3><p>Each finding shows the code change, the documentation text it contradicts and a suggested fix.</p></li>
+          </ol>
         </section>
 
-        <section class="panel repo-activity">
-          <div class="repo-identity">
-            <span class="github-tile"><svg class="icon"><use href="#i-github"/></svg></span>
-            <div><div class="repo-title-row"><h2 id="activityRepo">demo-project</h2><span class="private-tag">PRIVATE</span></div><p>trace-lens / <span>Pull request documentation review</span></p></div>
-          </div>
-          <div class="repo-health">
-            <span class="activity-dot"></span><span>Demo repository</span><span class="repo-meta-divider"></span><svg class="icon tiny"><use href="#i-clock"/></svg><span>Scanned <b id="activityScanTime">today at 10:42 AM</b></span>
-          </div>
-          <div class="repo-stats">
-            <div class="repo-stat"><span class="stat-caption">OPEN FINDINGS</span><strong class="amber-text">07</strong><span>across 4 PRs</span></div>
-            <div class="repo-stat"><span class="stat-caption">DOCS COVERAGE</span><strong>82<span class="stat-unit">%</span></strong><span>of changed code</span></div>
-            <div class="repo-stat"><span class="stat-caption">RULES ACTIVE</span><strong>18</strong><span>4 categories</span></div>
-            <div class="repo-stat activity-spark-stat"><span class="stat-caption">SCAN ACTIVITY</span><strong class="spark-total">+12 <small>this week</small></strong><svg class="sparkline" viewBox="0 0 118 34" preserveAspectRatio="none" aria-label="Scan activity trend"><defs><linearGradient id="sparkGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#b66cff" stop-opacity=".34"/><stop offset="1" stop-color="#b66cff" stop-opacity="0"/></linearGradient></defs><path class="spark-fill" d="M0 27 16 21 32 24 48 10 64 18 80 13 96 16 118 3V34H0Z"/><path class="spark-stroke" d="M0 27 16 21 32 24 48 10 64 18 80 13 96 16 118 3"/></svg></div>
-          </div>
-        </section>
-
-        <section class="panel pr-panel" id="pull-requests">
-          <div class="panel-header">
-          <div class="panel-title-block"><div class="panel-heading-line"><h2>Pull request analysis</h2><span class="count-pill">05</span></div><p>How it works: compare changed code with related docs, then review flagged mismatches.</p></div>
-            <button class="text-button" id="viewAllButton">View all <svg class="icon tiny"><use href="#i-chevron-right"/></svg></button>
-          </div>
-          <div class="table-toolbar">
-            <label class="search-box"><svg class="icon"><use href="#i-search"/></svg><input id="prSearch" type="search" placeholder="Search pull requests..." aria-label="Search pull requests"><kbd>/</kbd></label>
-            <div class="filter-group" role="group" aria-label="Filter pull requests by status">
-              <button class="filter-chip active" data-filter="all">All <span>5</span></button>
-              <button class="filter-chip" data-filter="warning"><i class="filter-dot warning-dot"></i>Review</button>
-              <button class="filter-chip" data-filter="failed"><i class="filter-dot failed-dot"></i>Blocked</button>
+        <!-- Pull requests -->
+        <section class="view" data-view="pull-requests" id="livePullRequests" aria-labelledby="prHeading" hidden>
+          <div class="view-head">
+            <div>
+              <h1 id="prHeading" tabindex="-1">Pull requests</h1>
+              <p id="liveRepositoryName">No repository selected</p>
+            </div>
+            <div>
+              <p class="status-line" id="livePrStatus" role="status" aria-live="polite"></p>
+              <button class="text-link" id="livePrRetryButton" type="button" hidden>Retry request</button>
             </div>
           </div>
-          <div class="table-scroll">
-            <table class="pr-table">
-              <thead><tr><th>Pull request</th><th>Author</th><th>Status</th><th>Detected issues</th><th><span class="sr-only">Actions</span></th></tr></thead>
-              <tbody id="prTableBody"></tbody>
-            </table>
-            <div class="empty-state" id="emptyState" hidden><span class="empty-icon"><svg class="icon"><use href="#i-search"/></svg></span><strong>No pull requests found</strong><span>Try a different search or status filter.</span></div>
+          <div class="summary-strip" aria-label="Repository summary">
+            <div><strong id="liveOpenPullRequestCount">—</strong><span>open pull requests</span></div>
+            <div><strong id="liveChangedFileCount">—</strong><span id="liveChangedFileNote">changed files in the selected pull request</span></div>
+            <div><strong id="liveFindingCount">—</strong><span id="liveFindingNote">findings after analysis</span></div>
           </div>
-          <div class="table-footer"><span>Showing <b id="resultCount">5</b> of 5 pull requests</span><span class="demo-caption"><span></span>Sample data</span></div>
-        </section>
-
-        <div class="lower-grid">
-          <section class="panel drift-panel" id="drift-details">
-            <div class="panel-header compact-header">
-              <div class="panel-title-block"><div class="panel-heading-line"><span class="detail-icon"><svg class="icon"><use href="#i-alert"/></svg></span><h2>Example: code changed, docs didn't</h2></div><p id="selectedPrLabel">Selected finding from #244</p></div>
-              <span class="severity-pill high"><i></i><span id="severityText">HIGH SEVERITY</span></span>
-            </div>
-            <div class="potential-callout"><span class="callout-indicator"></span><span><b>Potential mismatch</b> <span>— review before merging</span></span><button class="info-button" title="This finding is a suggestion from demo analysis">i</button></div>
-            <div class="file-pair">
-              <div class="file-entry"><span class="file-icon source"><svg class="icon"><use href="#i-file"/></svg></span><div><span class="file-label">CHANGED SOURCE</span><strong id="sourceFile">config.js</strong></div><button class="icon-button" data-modal="code" aria-label="View code changes"><svg class="icon tiny"><use href="#i-external"/></svg></button></div>
-              <div class="file-entry"><span class="file-icon docs"><svg class="icon"><use href="#i-book"/></svg></span><div><span class="file-label">RELATED DOCUMENTATION</span><strong id="docFile">README.md</strong></div><button class="icon-button" data-modal="evidence" aria-label="View documentation evidence"><svg class="icon tiny"><use href="#i-external"/></svg></button></div>
-            </div>
-            <div class="statement-block">
-              <div class="statement-head"><span>OUTDATED STATEMENT</span><button class="copy-button" id="copyStatement" title="Copy statement">COPY</button></div>
-              <blockquote id="outdatedStatement">“Default timeout is 60 seconds.”</blockquote>
-            </div>
-            <div class="value-compare">
-              <div><span class="file-label">CODE NOW SAYS</span><code class="new-value" id="newValue">timeout = 30</code></div>
-              <span class="compare-arrow">→</span>
-              <div><span class="file-label">DOCS STILL SAY</span><code class="old-value" id="oldValue">60 seconds</code></div>
-            </div>
-            <div class="suggestion"><span class="suggestion-mark"><svg class="icon tiny"><use href="#i-spark"/></svg></span>            <div><span class="file-label">SUGGESTED CORRECTION</span><p id="suggestedCorrection">“Default timeout is 30 seconds.”</p></div><button class="copy-suggestion" id="copySuggestion" title="Copy suggested correction"><svg class="icon tiny"><use href="#i-file"/></svg></button></div>
+          <div class="workspace">
+            <section class="surface pr-list-wrap" aria-labelledby="livePullRequestsHeading">
+              <div class="surface-head"><div><h2 id="livePullRequestsHeading">Open pull requests<span class="count" id="livePullRequestCount">—</span></h2></div></div>
+              <div class="pr-tools">
+                <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Search pull requests</span><input id="livePrSearch" type="search" placeholder="Search by title, author or number" autocomplete="off"></label>
+                <div class="chips" role="group" aria-label="Filter pull requests">
+                  <button class="chip" type="button" data-live-filter="all" aria-pressed="true">All</button>
+                  <button class="chip" type="button" data-live-filter="open" aria-pressed="false">Ready for review</button>
+                  <button class="chip" type="button" data-live-filter="draft" aria-pressed="false">Draft</button>
+                </div>
+              </div>
+              <div id="livePullRequestSkeleton" hidden aria-hidden="true"><div class="skeleton-row"><span class="skeleton lg w80"></span><span class="skeleton w40"></span></div><div class="skeleton-row"><span class="skeleton lg w80"></span><span class="skeleton w40"></span></div><div class="skeleton-row"><span class="skeleton lg w80"></span><span class="skeleton w40"></span></div><div class="skeleton-row"><span class="skeleton lg w80"></span><span class="skeleton w40"></span></div></div>
+              <ul class="pr-list" id="livePullRequestRows"></ul>
+              <div class="empty" id="livePullRequestEmpty">Connect a public repository to load its open pull requests.</div>
+            </section>
+            <section class="surface detail" id="liveSelectionPanel" aria-labelledby="liveSelectionHeading" aria-live="polite">
+              <h2 class="sr-only" id="liveSelectionHeading">Selected pull request</h2>
+              <div class="empty" id="liveDetailEmpty"><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-git-pull"/></svg></span><strong>No pull request selected</strong><p>Choose one from the list to see its changed files and related documentation.</p></div>
+              <div id="liveDetailBody" hidden style="display:grid;gap:24px">
+                <div>
+                  <a id="livePullRequestLink" class="detail-title" href="#" target="_blank" rel="noopener noreferrer"></a>
+                  <p class="status-line detail-meta" id="liveSelectionStatus"></p>
+                </div>
+                <div class="file-block"><h3>Changed files <span id="liveSelectedFileCount">—</span></h3><ul class="path-list is-empty" id="liveFileList"><li>Select a pull request to load its files.</li></ul></div>
+                <div class="file-block"><h3>Related documentation <span id="liveDocumentCount">—</span></h3><ul class="path-list is-empty" id="liveDocumentList"><li>Select a pull request to load related documentation.</li></ul></div>
+                <div class="detail-actions"><button class="btn btn-primary" id="liveAnalyzeButton" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Analyze pull request</button></div>
+              </div>
+            </section>
+          </div>
+          <section class="surface analysis-panel" id="liveAnalysisResult" aria-labelledby="liveResultHeading" hidden>
+            <h2 id="liveResultHeading"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span id="liveResultTitle">Analysis result</span></h2>
+            <p class="muted" id="liveResultSummary"></p>
+            <div id="liveAnalysisProgress" hidden><span class="thinking" aria-hidden="true"><i></i><i></i><i></i></span><div class="skeleton-row" style="padding:12px 0 0"><span class="skeleton w80"></span><span class="skeleton w60"></span></div></div>
+            <p id="liveResultMessage" role="status" aria-live="polite"></p>
+            <div><a class="btn btn-primary" id="liveViewResults" href="analysis-results.html" hidden>Review findings<svg class="icon tiny" aria-hidden="true"><use href="#i-chevron-right"/></svg></a></div>
           </section>
+        </section>
 
-          <section class="panel chart-panel" id="history">
-            <div class="panel-header compact-header">
-              <div class="panel-title-block"><div class="panel-heading-line"><h2>Documentation drift</h2><span class="chart-live-dot"></span></div><p>Detected mismatches over time</p></div>
-              <button class="period-button">Last 7 days <svg class="icon tiny"><use href="#i-chevron"/></svg></button>
+        <!-- Documentation -->
+        <section class="view" data-view="documentation" id="liveDocumentation" aria-labelledby="docHeading" hidden>
+          <div class="view-head"><div><h1 id="docHeading" tabindex="-1">Documentation</h1><p>The README and Markdown files TRACE LENS compares against a pull request’s code changes.</p></div></div>
+          <div class="two-col">
+            <section class="surface" aria-labelledby="docListHeading">
+              <div class="surface-head"><div><h2 id="docListHeading">Retrieved for the selected pull request<span class="count" id="liveDocsPageCount">—</span></h2><p id="liveDocsPageNote">Select a pull request to see which documents are used.</p></div></div>
+              <div style="padding:0 24px 24px"><ul class="path-list is-empty" id="liveDocsPageList"><li>No pull request selected yet.</li></ul></div>
+            </section>
+            <aside class="surface notice" aria-labelledby="docSourcesHeading">
+              <h2 id="docSourcesHeading" style="font-size:19px">Where documentation comes from</h2>
+              <p class="muted">Documentation is read from the selected public GitHub repository. Local file upload is not available, so nothing on your device is read or sent.</p>
+              <div class="doc-formats"><span class="tag plain">README</span><span class="tag plain">Markdown</span><span class="tag plain">Text docs</span></div>
+              <a class="btn btn-secondary btn-sm" href="document-upload.html">About document upload</a>
+            </aside>
+          </div>
+        </section>
+
+        <!-- Settings -->
+        <section class="view" data-view="settings" id="liveSettings" aria-labelledby="settingsHeading" hidden>
+          <div class="view-head"><div><h1 id="settingsHeading" tabindex="-1">Settings</h1><p>Appearance and analysis details for this browser.</p></div></div>
+          <div class="surface" style="padding:4px 28px"><div class="settings-list">
+            <div class="setting"><div><h2>Appearance</h2><p>Switch between the dark and light theme. Your choice is remembered in this browser.</p></div><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode"><span data-theme-icon aria-hidden="true">☼</span><span class="theme-label" data-theme-label>Light mode</span></button></div>
+            <div class="setting"><div><h2>Analysis engine</h2><p id="liveAiStatus" role="status">Checking AI configuration…</p><p>Analysis from this dashboard is always rule-based. AI-assisted analysis can be requested on the Analysis results page when a provider is configured.</p></div></div>
+            <div class="setting"><div><h2>Demo preview</h2><p>Explore the interface with illustrative sample data. It is always labelled and never mixed with live results.</p></div><button class="btn btn-secondary" id="showDemoModeFooter" type="button">Open demo preview</button></div>
+          </div></div>
+        </section>
+
+        <!-- Demo preview (sample data only) -->
+        <section class="view" data-view="demo" id="demoDashboard" hidden aria-labelledby="demoHeading">
+          <div class="demo-banner">
+            <div><span class="tag demo">Demo data</span><p style="margin-top:8px">Everything in this preview is sample data. None of it comes from a real repository.</p></div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-secondary btn-sm" id="showLiveMode" type="button">Back to live mode</button><button class="btn btn-primary btn-sm" id="scanButton" type="button"><span>Try a sample scan</span></button></div>
+          </div>
+          <div class="view-head"><div><h1 id="demoHeading" tabindex="-1">Catch outdated docs before merge.</h1><p>TRACE LENS compares changed code with project documentation and flags possible mismatches for your review.</p></div></div>
+          <div class="summary-strip" aria-label="Sample repository summary">
+            <div><strong class="mono" style="font-family:var(--display)" id="activityRepo">demo-project</strong><span>sample repository, scanned <b id="activityScanTime">today at 10:42 AM</b></span></div>
+            <div><strong>7</strong><span>open findings across 4 pull requests</span></div>
+            <div><strong>82%</strong><span>of changed code has documentation</span></div>
+          </div>
+          <div class="demo-grid">
+            <div class="demo-split">
+              <section class="surface" id="demo-pull-requests" aria-labelledby="demoPrHeading">
+                <div class="surface-head"><div><h2 id="demoPrHeading">Pull request analysis</h2><p>Compare changed code with related docs, then review what is flagged.</p></div><button class="btn btn-ghost" id="viewAllButton" type="button">Clear filters</button></div>
+                <div class="pr-tools" style="padding-bottom:12px">
+                  <label class="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><span class="sr-only">Search pull requests</span><input id="prSearch" type="search" placeholder="Search pull requests (press /)" aria-label="Search pull requests" autocomplete="off"></label>
+                  <div class="chips" role="group" aria-label="Filter pull requests by status">
+                    <button class="chip filter-chip active" type="button" data-filter="all">All</button>
+                    <button class="chip filter-chip" type="button" data-filter="warning">Needs review</button>
+                    <button class="chip filter-chip" type="button" data-filter="failed">Blocked</button>
+                  </div>
+                </div>
+                <div class="table-scroll"><table class="pr-table"><thead><tr><th>Pull request</th><th>Author</th><th>Status</th><th>Issues</th><th><span class="sr-only">Open</span></th></tr></thead><tbody id="prTableBody"></tbody></table>
+                  <div class="empty" id="emptyState" hidden><span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span><strong>No pull requests found</strong><p>Try a different search or status filter.</p></div></div>
+                <p class="table-footer">Showing <b id="resultCount">5</b> of 5 sample pull requests</p>
+              </section>
+              <section class="surface" id="demo-finding" aria-labelledby="demoFindingHeading">
+                <div class="surface-head"><div><h2 id="demoFindingHeading">Example: code changed, docs didn’t</h2><p id="selectedPrLabel">Selected finding from #244</p></div><span class="severity-pill high"><i></i><span id="severityText">High severity</span></span></div>
+                <div class="demo-detail">
+                  <div class="file-pair">
+                    <div class="file-entry"><span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></span><div><span class="label">Changed source</span><strong id="sourceFile">config.js</strong></div><button class="icon-btn" data-modal="code" type="button" aria-label="View code changes"><svg class="icon tiny" aria-hidden="true"><use href="#i-external"/></svg></button></div>
+                    <div class="file-entry"><span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span><div><span class="label">Related documentation</span><strong id="docFile">README.md</strong></div><button class="icon-btn" data-modal="evidence" type="button" aria-label="View documentation evidence"><svg class="icon tiny" aria-hidden="true"><use href="#i-external"/></svg></button></div>
+                  </div>
+                  <div class="quote"><div class="row"><span class="label" style="margin:0">Outdated statement</span><button class="btn btn-ghost" id="copyStatement" type="button">Copy</button></div><blockquote id="outdatedStatement">“Default timeout is 60 seconds.”</blockquote></div>
+                  <div class="value-compare"><div><span class="label">Code now says</span><code class="new-value" id="newValue">timeout = 30</code></div><span class="compare-arrow" aria-hidden="true">→</span><div><span class="label">Docs still say</span><code class="old-value" id="oldValue">60 seconds</code></div></div>
+                  <div class="suggestion"><span class="file-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span><div><span class="label">Suggested correction</span><p id="suggestedCorrection">“Default timeout is 30 seconds.”</p></div><button class="icon-btn" id="copySuggestion" type="button" aria-label="Copy suggested correction"><svg class="icon tiny" aria-hidden="true"><use href="#i-copy"/></svg></button></div>
+                </div>
+              </section>
             </div>
-            <div class="chart-summary"><strong>12</strong><span>findings detected</span><span class="chart-change">+3 <small>vs. prior week</small></span></div>
-            <div class="chart-wrap"><div class="chart-y-labels"><span>8</span><span>6</span><span>4</span><span>2</span><span>0</span></div><canvas id="driftChart" role="img" aria-label="Area chart showing documentation mismatches over seven days"></canvas><div class="chart-tooltip" id="chartTooltip" hidden></div></div>
-            <div class="chart-x-labels"><span>Nov 12</span><span>Nov 13</span><span>Nov 14</span><span>Nov 15</span><span>Nov 16</span><span>Nov 17</span><span>Nov 18</span></div>
-            <div class="chart-legend"><span><i></i>Documentation mismatches</span><span class="chart-demo-note">Illustrative demo activity</span></div>
-            <div class="chart-footer"><svg class="icon tiny"><use href="#i-spark"/></svg>Peak activity on <b>Nov 17</b><span>·</span> 7 findings</div>
-          </section>
-        </div>
-      </section>
-    </div>
-    <footer class="page-footer"><span><span class="footer-mark">◈</span> TRACE LENS <span class="footer-separator">/</span> <span>Try a sample scan to see code and docs compared side by side.</span></span><span>DEMO ENVIRONMENT · No live repository data</span></footer>
-  </main>
+            <section class="surface" id="demo-history" aria-labelledby="demoChartHeading">
+              <div class="surface-head"><div><h2 id="demoChartHeading">Documentation drift over time</h2><p>Sample activity, shown for illustration only.</p></div></div>
+              <div class="chart-wrap"><div class="chart-y-labels"><span>8</span><span>6</span><span>4</span><span>2</span><span>0</span></div><canvas id="driftChart" role="img" aria-label="Area chart of sample documentation mismatches over seven days"></canvas><div class="chart-tooltip" id="chartTooltip" hidden></div></div>
+              <div class="chart-x-labels"><span>Nov 12</span><span>Nov 13</span><span>Nov 14</span><span>Nov 15</span><span>Nov 16</span><span>Nov 17</span><span>Nov 18</span></div>
+              <p class="chart-foot">12 sample findings this week, peaking on Nov 17 with 7.</p>
+            </section>
+          </div>
+        </section>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-check"><svg class="icon tiny"><use href="#i-check"/></svg></span><span id="toastMessage">Copied to clipboard</span></div>
+        <footer class="page-foot"><span>TRACE LENS · Documentation that stays in sync.</span><span>Live results come from the backend API.</span></footer>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span class="toast-check"><svg class="icon tiny" aria-hidden="true"><use href="#i-check"/></svg></span><span id="toastMessage">Copied to clipboard</span></div>
   <div class="modal-backdrop" id="modalBackdrop" hidden>
     <section class="evidence-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-      <div class="modal-header"><div><span class="modal-eyebrow" id="modalEyebrow">PULL REQUEST #248</span><h2 id="modalTitle">Code change preview</h2></div><button class="modal-close" id="modalClose" aria-label="Close dialog"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <div class="modal-header"><div><span class="modal-eyebrow" id="modalEyebrow">Pull request #248</span><h2 id="modalTitle">Code change preview</h2></div><button class="icon-btn" id="modalClose" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
       <div class="modal-content" id="modalContent"></div>
-      <div class="modal-footer"><span><span class="demo-caption"><span></span>Illustrative demo evidence</span></span><button class="button button-secondary" id="modalDone">Done</button></div>
+      <div class="modal-footer"><span class="tag demo">Sample evidence</span><button class="btn btn-secondary btn-sm" id="modalDone" type="button">Done</button></div>
     </section>
   </div>
-  <script src="api-client.js"></script>
-  <script src="navigation.js"></script>
   <script src="script.js"></script>
   <script src="live-dashboard.js"></script>
 </body>
